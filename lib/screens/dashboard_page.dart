@@ -435,48 +435,37 @@ class DashboardPage extends StatelessWidget {
             ),
           ],
           const JudulBagian(judul: 'Ringkasan hari ini'),
-          Row(
-            children: [
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.school_outlined,
-                  nilai: '${jadwal.length}',
-                  label: 'Kuliah hari ini',
-                  warna: Desain.utama,
+          KartuBerbayang(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _StatRingkas(
+                    nilai: '${jadwal.length}',
+                    label: 'Kuliah hari ini',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.task_alt_outlined,
-                  nilai: '$kelasSelesai',
-                  label: 'Selesai',
-                  warna: Desain.sukses,
+                const _PemisahStat(),
+                Expanded(
+                  child: _StatRingkas(nilai: '$kelasSelesai', label: 'Selesai'),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.sticky_note_2_outlined,
-                  nilai: '${catatanHariIni.length}',
-                  label: 'Catatan tercatat',
-                  warna: Desain.sekunder,
+                const _PemisahStat(),
+                Expanded(
+                  child: _StatRingkas(
+                    nilai: '${catatanHariIni.length}',
+                    label: 'Catatan tercatat',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.drafts_outlined,
-                  nilai: '${adaDraft.length}',
-                  label: 'Draft',
-                  warna: Desain.peringatan,
+                const _PemisahStat(),
+                Expanded(
+                  child: _StatRingkas(
+                    nilai: '${adaDraft.length}',
+                    label: 'Draft',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           JudulBagian(
             judul: 'Jadwal hari ini',
@@ -606,54 +595,42 @@ class _BarisJadwalHariIni extends StatelessWidget {
   }
 }
 
-class _KartuStat extends StatelessWidget {
-  final IconData ikon;
+class _StatRingkas extends StatelessWidget {
   final String nilai;
   final String label;
-  final Color warna;
 
-  const _KartuStat({
-    required this.ikon,
-    required this.nilai,
-    required this.label,
-    required this.warna,
-  });
+  const _StatRingkas({required this.nilai, required this.label});
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    return KartuBerbayang(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          KotakIkon(ikon: ikon, warna: warna, ukuran: 30),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nilai,
-                  style: tema.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tema.textTheme.bodySmall?.copyWith(
-                    color: Desain.teksRedup,
-                    height: 1.1,
-                  ),
-                ),
-              ],
-            ),
+    return Column(
+      children: [
+        Text(
+          nilai,
+          style: tema.textTheme.titleLarge?.copyWith(color: Desain.utama),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          maxLines: 3,
+          textAlign: TextAlign.center,
+          style: tema.textTheme.bodySmall?.copyWith(
+            color: Desain.teksRedup,
+            height: 1.1,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+class _PemisahStat extends StatelessWidget {
+  const _PemisahStat();
+
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: 1, height: 52, color: Desain.garis);
 }
 
 class _BarisRingkasan extends StatelessWidget {

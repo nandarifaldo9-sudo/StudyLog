@@ -470,8 +470,9 @@ class _KartuJadwal extends StatelessWidget {
                               alignment: Alignment.centerRight,
                               child: FilledButton.icon(
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: warna,
-                                  minimumSize: const Size(0, 40),
+                                  backgroundColor: Desain.utama,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(0, 48),
                                 ),
                                 onPressed: onTambah,
                                 icon: const Icon(Icons.add),

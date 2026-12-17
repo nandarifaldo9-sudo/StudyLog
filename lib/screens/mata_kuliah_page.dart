@@ -40,7 +40,7 @@ class MataKuliahPage extends StatelessWidget {
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     itemCount: mataKuliah.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final nama = mataKuliah[index];
                       final jadwal = <(int, JadwalKuliah)>[
@@ -50,47 +50,50 @@ class MataKuliahPage extends StatelessWidget {
                       ];
                       final kode = jadwal.isEmpty ? null : jadwal.first.$2.kode;
                       final warna = warnaUntuk(nama);
-                      return KartuBerbayang(
-                        onTap: () => Navigator.push<void>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailMataKuliahPage(nama: nama),
+                      return Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.push<void>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => DetailMataKuliahPage(nama: nama),
+                            ),
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            KotakIkon(
-                              ikon: Icons.menu_book_outlined,
-                              warna: warna,
-                              ukuran: 46,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    nama,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Row(
+                              children: [
+                                Container(width: 4, height: 48, color: warna),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        nama,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${kode ?? 'Kelas khusus / arsip'} • ${catatanVm.jumlahUntuk(nama)} catatan',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(color: Desain.teksRedup),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${kode ?? 'Kelas khusus / arsip'} • ${catatanVm.jumlahUntuk(nama)} catatan',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Desain.teksRedup,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right,
+                                  color: Desain.teksRedup,
+                                ),
+                              ],
                             ),
-                            const Icon(
-                              Icons.chevron_right,
-                              color: Desain.teksRedup,
-                            ),
-                          ],
+                          ),
                         ),
                       );
                     },

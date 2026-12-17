@@ -207,29 +207,41 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: Desain.garis)),
         ),
-        child: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: (i) {
-            setState(() => _tab = i);
-            _muatStatusDraft();
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Hari Ini',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Jadwal',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.sticky_note_2_outlined),
-              selectedIcon: Icon(Icons.sticky_note_2),
-              label: 'Catatan',
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: (i) {
+                  setState(() => _tab = i);
+                  _muatStatusDraft();
+                },
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.dashboard_outlined),
+                    label: 'Hari Ini',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.calendar_month_outlined),
+                    label: 'Jadwal',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.sticky_note_2_outlined),
+                    label: 'Catatan',
+                  ),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                left: constraints.maxWidth * (_tab + 0.5) / 3 - 24,
+                child: const SizedBox(
+                  width: 48,
+                  height: 3,
+                  child: ColoredBox(color: Desain.emas),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

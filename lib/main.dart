@@ -185,12 +185,20 @@ class StudyLogApp extends StatelessWidget {
         backgroundColor: Desain.permukaan,
         surfaceTintColor: Colors.transparent,
         height: 68,
-        indicatorColor: const Color(0xFFE9E5DC),
+        indicatorColor: Colors.transparent,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? Desain.utama
+                : Desain.teksRedup,
+          ),
+        ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            color: selected ? Desain.utama : Desain.teksRedup,
           );
         }),
       ),
