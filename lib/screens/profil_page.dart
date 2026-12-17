@@ -74,7 +74,7 @@ class ProfilPage extends StatelessWidget {
                       child: Text(
                         inisial,
                         style: const TextStyle(
-                          color: Color(0xFF244780),
+                          color: Desain.utama,
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
                         ),

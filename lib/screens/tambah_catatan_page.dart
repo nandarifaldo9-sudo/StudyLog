@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/draft_keys.dart';
 import '../data/jadwal.dart';
 import '../models/catatan.dart';
+import '../theme/desain.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
 import '../widgets/pemilih_tanggal.dart';
@@ -649,7 +650,20 @@ class _TambahCatatanPageState extends State<TambahCatatanPage>
                 TextFormField(
                   controller: _judulController,
                   enabled: !_sedangMenyimpan,
-                  decoration: const InputDecoration(labelText: 'Judul catatan'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                  decoration: const InputDecoration(
+                    labelText: 'Judul catatan',
+                    hintText: 'Tulis judul yang mudah ditemukan',
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    border: UnderlineInputBorder(),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Desain.garis),
+                    ),
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Desain.utama, width: 1.5),
+                    ),
+                  ),
                   textInputAction: TextInputAction.next,
                   validator: (nilai) =>
                       _validasiWajib(nilai, 'Judul catatan wajib diisi'),
@@ -658,9 +672,20 @@ class _TambahCatatanPageState extends State<TambahCatatanPage>
                 TextFormField(
                   controller: _isiController,
                   enabled: !_sedangMenyimpan,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(fontFamily: Desain.sans, height: 1.55),
                   decoration: const InputDecoration(
                     labelText: 'Isi catatan',
                     alignLabelWithHint: true,
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    border: UnderlineInputBorder(),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Desain.garis),
+                    ),
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Desain.utama, width: 1.5),
+                    ),
                   ),
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,

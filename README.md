@@ -26,9 +26,19 @@ Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun
 
 ---
 
+## Identitas Visual
+
+Antarmuka memakai konsep **Modern Academic Heritage**: Oxford Blue (`#002147`), latar ivory (`#F7F5EF`), aksen muted gold (`#B5A27A`), dan crimson (`#A51C30`) secara terbatas. Judul memakai Libre Baskerville; teks fungsional memakai Source Sans 3. Keduanya dibundel sebagai aset lokal agar tetap tampil saat perangkat tanpa internet. Lisensi OFL tersedia di `assets/fonts/`.
+
+Ikon aplikasi Android menggunakan aset yang disediakan untuk StudyLog, termasuk ikon adaptif pada Android 8 dan versi yang lebih baru. Logo universitas lain tidak digunakan. Warna identitas tiap mata kuliah tetap mengikuti data aplikasi.
+
+Sumber font: [Libre Baskerville](https://github.com/google/fonts/tree/main/ofl/librebaskerville) dan [Source Sans 3](https://github.com/google/fonts/tree/main/ofl/sourcesans3).
+
+---
+
 ## Penyempurnaan Pengalaman Pengguna
 
-- Seluruh layar memakai kartu, jarak, sudut, warna, input, dan tombol yang konsisten. Dashboard memadatkan kartu kelas dan ringkasan agar jadwal lebih cepat terlihat pada ponsel kecil; daftar kosong menonjolkan cara memulai catatan.
+- Seluruh layar memakai jarak, sudut, warna, input, dan tombol yang konsisten. Kartu dipakai untuk informasi yang perlu dikelompokkan; detail catatan dan editor memberi lebih banyak ruang baca dan tulis. Dashboard memadatkan kartu kelas dan ringkasan agar jadwal lebih cepat terlihat pada ponsel kecil; daftar kosong menonjolkan cara memulai catatan.
 - Halaman jadwal, kelola jadwal, mata kuliah, dan prestasi memberi petunjuk singkat. Pada detail catatan, **Ubah** menjadi aksi utama dan **Hapus** tampil sebagai aksi sekunder dengan warna peringatan.
 - Navigasi utama terdiri dari **Hari Ini, Jadwal, dan Catatan**. Profil tetap tersedia dari ikon di halaman Hari Ini.
 - Dashboard menampilkan kuliah berikutnya atau yang sedang berlangsung, ringkasan empat angka harian, serta urutan kelas hari ini dengan status teks dan ikon.
@@ -81,17 +91,15 @@ Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun
 
 ## Cuplikan Layar
 
-|                          Dashboard                           |                                     Form tambah                                      |                                    Validasi form kosong                                    |
-|:------------------------------------------------------------:|:------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------------:|
-| <img src="beranda1/beranda.jpg" width="200" alt="Dashboard"> | <img src="screenshots/formtambahcatatan1.jpg" width="200" alt="Form tambah catatan"> | <img src="screenshots/formtambahcatatanerror1.jpg" width="200" alt="Validasi form kosong"> |
+Diambil langsung dari aplikasi pada perangkat Android setelah pembaruan antarmuka. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; screenshot tidak memakai data contoh.
 
-|                               Semua catatan                               |                               Detail catatan                                |                              Ubah catatan                               |
-|:-------------------------------------------------------------------------:|:---------------------------------------------------------------------------:|:-----------------------------------------------------------------------:|
-| <img src="screenshots/daftarcatatan.jpg" width="200" alt="Semua catatan"> | <img src="screenshots/detailcatatan1.jpg" width="200" alt="Detail catatan"> | <img src="screenshots/ubahcatatan1.jpg" width="200" alt="Ubah catatan"> |
-
-|                                Dialog hapus                                 |
-|:---------------------------------------------------------------------------:|
-| <img src="screenshots/konfirmasihapus1.jpg" width="200" alt="Dialog hapus"> |
+| Hari Ini | Jadwal | Semua Catatan |
+|:---:|:---:|:---:|
+| <img src="screenshots/modern-academic-heritage/dashboard.png" width="190" alt="Dashboard Hari Ini StudyLog"> | <img src="screenshots/modern-academic-heritage/jadwal.png" width="190" alt="Jadwal kuliah"> | <img src="screenshots/modern-academic-heritage/catatan.png" width="190" alt="Daftar Semua Catatan dalam keadaan kosong"> |
+| Editor Catatan | Kelola Jadwal | Profil Mahasiswa |
+| <img src="screenshots/modern-academic-heritage/editor.png" width="190" alt="Editor Tambah Catatan"> | <img src="screenshots/modern-academic-heritage/kelola_jadwal.png" width="190" alt="Halaman Kelola Jadwal"> | <img src="screenshots/modern-academic-heritage/profil.png" width="190" alt="Profil Mahasiswa yang belum diisi"> |
+| Mata Kuliah Saya | Prestasi Saya | |
+| <img src="screenshots/modern-academic-heritage/mata_kuliah.png" width="190" alt="Katalog Mata Kuliah Saya"> | <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | |
 
 ---
 

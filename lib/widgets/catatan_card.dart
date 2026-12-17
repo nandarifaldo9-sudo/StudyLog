@@ -49,7 +49,7 @@ class CatatanCard extends StatelessWidget {
                             const Spacer(),
                             const Icon(
                               Icons.star_rounded,
-                              color: Color(0xFFAA6B12),
+                              color: Desain.aksen,
                               size: 20,
                               semanticLabel: 'Favorit',
                             ),

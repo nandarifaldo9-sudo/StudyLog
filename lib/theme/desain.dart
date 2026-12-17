@@ -4,16 +4,29 @@ import 'package:flutter/material.dart';
 class Desain {
   Desain._();
 
-  static const Color garis = Color(0xFFE5E8F0);
-  static const Color teksRedup = Color(0xFF6B7385);
-  static const double radius = 16;
+  static const String serif = 'LibreBaskerville';
+  static const String sans = 'SourceSans3';
+  static const Color utama = Color(0xFF002147);
+  static const Color utamaLembut = Color(0xFFE5EBF1);
+  static const Color sekunder = Color(0xFF365675);
+  static const Color aksen = Color(0xFFA51C30);
+  static const Color emas = Color(0xFFB5A27A);
+  static const Color latar = Color(0xFFF7F5EF);
+  static const Color permukaan = Color(0xFFFFFFFF);
+  static const Color teks = Color(0xFF1E1E1E);
+  static const Color teksRedup = Color(0xFF626973);
+  static const Color garis = Color(0xFFDEDAD2);
+  static const Color sukses = Color(0xFF356B50);
+  static const Color peringatan = Color(0xFF966819);
+  static const Color galat = Color(0xFFB3261E);
+  static const double radius = 12;
 
   /// Bayangan sangat halus untuk kartu.
   static List<BoxShadow> get bayangan => [
     BoxShadow(
-      color: const Color(0xFF1B2A55).withAlpha(14),
-      blurRadius: 12,
-      offset: const Offset(0, 4),
+      color: utama.withAlpha(9),
+      blurRadius: 8,
+      offset: const Offset(0, 2),
     ),
   ];
 }
@@ -73,7 +86,7 @@ class JudulBagian extends StatelessWidget {
             width: 4,
             height: 18,
             decoration: BoxDecoration(
-              color: tema.colorScheme.primary,
+              color: Desain.emas,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -84,6 +97,7 @@ class JudulBagian extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: tema.textTheme.titleMedium?.copyWith(
+                fontFamily: Desain.serif,
                 fontWeight: FontWeight.w700,
               ),
             ),

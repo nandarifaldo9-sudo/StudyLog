@@ -105,6 +105,7 @@ class DetailCatatanPage extends StatelessWidget {
               favoritVm.apakahFavorit(c.id)
                   ? Icons.star_rounded
                   : Icons.star_outline,
+              color: favoritVm.apakahFavorit(c.id) ? Desain.aksen : null,
             ),
           ),
         ],
@@ -114,35 +115,26 @@ class DetailCatatanPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: warna.withAlpha(24),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.menu_book_outlined, color: warna),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      c.mataKuliah,
-                      style: TextStyle(
-                        color: warna,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
             Text(
               c.judul,
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Container(width: 4, height: 24, color: warna),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    c.mataKuliah,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: Desain.sekunder),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Icon(
@@ -151,24 +143,21 @@ class DetailCatatanPage extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  '${formatTanggalLengkap(c.waktu)} • ${formatJam(c.waktu)}',
-                  style: Theme.of(context).textTheme.bodySmall,
+                Expanded(
+                  child: Text(
+                    '${formatTanggalLengkap(c.waktu)} • ${formatJam(c.waktu)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            const JudulBagian(judul: 'Isi catatan'),
-            Card(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Text(
-                  c.isi,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(height: 1.55),
-                ),
-              ),
+            const SizedBox(height: 14),
+            const Divider(),
+            const SizedBox(height: 12),
+            Text(
+              c.isi,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(height: 1.6),
             ),
             const SizedBox(height: 24),
             Row(

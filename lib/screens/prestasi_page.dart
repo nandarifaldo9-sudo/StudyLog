@@ -83,7 +83,7 @@ class PrestasiPage extends StatelessWidget {
                           children: [
                             const KotakIkon(
                               ikon: Icons.emoji_events_outlined,
-                              warna: Color(0xFFAA6B12),
+                              warna: Desain.peringatan,
                             ),
                             const SizedBox(width: 12),
                             Expanded(

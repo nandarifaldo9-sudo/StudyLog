@@ -170,7 +170,10 @@ class DashboardPage extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(Desain.radius),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: Color.lerp(warna, Colors.black, 0.18)),
+        decoration: BoxDecoration(
+          color: Desain.utama,
+          border: Border(left: BorderSide(color: warna, width: 5)),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -238,7 +241,7 @@ class DashboardPage extends StatelessWidget {
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: warna,
+                  foregroundColor: Desain.utama,
                 ),
                 onPressed: jadwalViewModel.sedangMemuat || !bisaMencatat
                     ? null
@@ -291,9 +294,21 @@ class DashboardPage extends StatelessWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.auto_stories_rounded, color: tema.colorScheme.primary),
+            Image.asset(
+              'assets/branding/studylog_icon_1024.png',
+              width: 30,
+              height: 30,
+            ),
             const SizedBox(width: 8),
-            const Text('StudyLog'),
+            const Text(
+              'StudyLog',
+              style: TextStyle(
+                fontFamily: Desain.serif,
+                fontWeight: FontWeight.w700,
+                fontSize: 25,
+                color: Desain.utama,
+              ),
+            ),
           ],
         ),
         actions: [
@@ -314,7 +329,7 @@ class DashboardPage extends StatelessWidget {
             sapaan(sekarang),
             style: tema.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
-              color: const Color(0xFF202638),
+              color: Desain.teks,
             ),
           ),
           if (profil.nama.isNotEmpty) ...[
@@ -427,7 +442,7 @@ class DashboardPage extends StatelessWidget {
                   ikon: Icons.school_outlined,
                   nilai: '${jadwal.length}',
                   label: 'Kuliah hari ini',
-                  warna: const Color(0xFFEF6C00),
+                  warna: Desain.utama,
                 ),
               ),
               const SizedBox(width: 8),
@@ -436,7 +451,7 @@ class DashboardPage extends StatelessWidget {
                   ikon: Icons.task_alt_outlined,
                   nilai: '$kelasSelesai',
                   label: 'Selesai',
-                  warna: const Color(0xFF00897B),
+                  warna: Desain.sukses,
                 ),
               ),
             ],
@@ -449,7 +464,7 @@ class DashboardPage extends StatelessWidget {
                   ikon: Icons.sticky_note_2_outlined,
                   nilai: '${catatanHariIni.length}',
                   label: 'Catatan tercatat',
-                  warna: const Color(0xFF3949AB),
+                  warna: Desain.sekunder,
                 ),
               ),
               const SizedBox(width: 8),
@@ -458,7 +473,7 @@ class DashboardPage extends StatelessWidget {
                   ikon: Icons.drafts_outlined,
                   nilai: '${adaDraft.length}',
                   label: 'Draft',
-                  warna: const Color(0xFF8E24AA),
+                  warna: Desain.peringatan,
                 ),
               ),
             ],
@@ -548,9 +563,9 @@ class _BarisJadwalHariIni extends StatelessWidget {
       StatusKuliah.selesai => ('Selesai', Icons.check_circle_outline),
     };
     final warnaStatus = switch (status) {
-      StatusKuliah.akanDatang => const Color(0xFF546E7A),
-      StatusKuliah.berlangsung => const Color(0xFF2E7D32),
-      StatusKuliah.selesai => const Color(0xFF777F8E),
+      StatusKuliah.akanDatang => Desain.sekunder,
+      StatusKuliah.berlangsung => Desain.sukses,
+      StatusKuliah.selesai => Desain.teksRedup,
     };
     return KartuBerbayang(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
