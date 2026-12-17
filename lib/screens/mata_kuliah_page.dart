@@ -125,20 +125,12 @@ class DetailMataKuliahPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: warna.withAlpha(24),
-              borderRadius: BorderRadius.circular(Desain.radius),
-            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
-                KotakIkon(
-                  ikon: Icons.menu_book_outlined,
-                  warna: warna,
-                  ukuran: 44,
-                ),
-                const SizedBox(width: 12),
+                Container(width: 4, height: 64, color: warna),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +138,7 @@ class DetailMataKuliahPage extends StatelessWidget {
                       Text(
                         nama,
                         style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w800),
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -159,16 +151,19 @@ class DetailMataKuliahPage extends StatelessWidget {
               ],
             ),
           ),
+          const Divider(height: 1),
           const JudulBagian(judul: 'Jadwal mingguan'),
           if (jadwal.isEmpty)
-            const KartuBerbayang(
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 'Tidak ada jadwal mingguan aktif. Periksa tab Jadwal untuk kelas khusus.',
               ),
             )
           else
             for (final item in jadwal) ...[
-              KartuBerbayang(
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
                   children: [
                     Icon(Icons.calendar_today_outlined, color: warna),
@@ -191,7 +186,7 @@ class DetailMataKuliahPage extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const Divider(height: 1),
             ],
           const SizedBox(height: 18),
           FilledButton.icon(

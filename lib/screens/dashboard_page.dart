@@ -175,7 +175,7 @@ class DashboardPage extends StatelessWidget {
           border: Border(left: BorderSide(color: warna, width: 5)),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -186,17 +186,17 @@ class DashboardPage extends StatelessWidget {
                     ? Icons.play_circle_outline
                     : Icons.schedule,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 j.nama,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
-                  fontSize: 20,
+                  fontSize: 18,
                   height: 1.2,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   const Icon(Icons.schedule, size: 16, color: Colors.white70),
@@ -212,7 +212,7 @@ class DashboardPage extends StatelessWidget {
                 ],
               ),
               if (sedangBerlangsung) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 LinearProgressIndicator(
                   value: ((menitSekarang - j.mulai) / (j.selesai - j.mulai))
                       .clamp(0.0, 1.0)
@@ -228,16 +228,16 @@ class DashboardPage extends StatelessWidget {
                   style: putihRedup,
                 ),
               ] else if (hariIni) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   'Mulai dalam ${_formatSisa(j.mulai - menitSekarang)}',
                   style: putihRedup,
                 ),
               ] else ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(formatTanggalLengkap(tanggal), style: putihRedup),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -327,8 +327,8 @@ class DashboardPage extends StatelessWidget {
         children: [
           Text(
             sapaan(sekarang),
-            style: tema.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+            style: tema.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
               color: Desain.teks,
             ),
           ),
@@ -363,7 +363,7 @@ class DashboardPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _kartuUtama(context, jadwalViewModel, jadwal, bisaMencatat),
           if (draftTerakhir != null) ...[
             const SizedBox(height: 10),

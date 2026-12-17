@@ -18,6 +18,7 @@ class DetailCatatanPage extends StatelessWidget {
   const DetailCatatanPage({super.key, required this.catatan});
 
   Future<void> _ubah(BuildContext context, HasilCatatan c) async {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final hasil = await Navigator.push<HasilSimpanCatatan>(
       context,
       MaterialPageRoute(

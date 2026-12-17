@@ -58,6 +58,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Catatan panjang tetap terbaca pada layar sempit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = MemoriCatatanRepository();
+    const judul = 'Rangkuman jaringan nirkabel dan protokol komunikasi kampus';
+    await repository.tambah(
+      mataKuliah: 'Jaringan Nirkabel',
+      judul: judul,
+      isi: List.filled(
+        24,
+        'Pembahasan materi perkuliahan yang panjang.',
+      ).join(' '),
+      waktu: senin,
+    );
+    await tester.pumpWidget(
+      StudyLogApp(now: () => senin, repository: repository),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Catatan'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text(judul));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail Catatan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Halaman pendukung muat pada layar Android sempit', (
     tester,
   ) async {
