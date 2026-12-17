@@ -92,15 +92,17 @@ Sumber font: [Libre Baskerville](https://github.com/google/fonts/tree/main/ofl/l
 
 ## Cuplikan Layar
 
-Diambil langsung dari aplikasi pada perangkat Android setelah pembaruan antarmuka. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; screenshot tidak memakai data contoh.
+Sepuluh tangkapan layar berikut diambil langsung dari APK debug terbaru pada perangkat Android. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; galeri tidak memakai data contoh.
 
 | Hari Ini | Jadwal | Semua Catatan |
 |:---:|:---:|:---:|
 | <img src="screenshots/modern-academic-heritage/dashboard.png" width="190" alt="Dashboard Hari Ini StudyLog"> | <img src="screenshots/modern-academic-heritage/jadwal.png" width="190" alt="Jadwal kuliah"> | <img src="screenshots/modern-academic-heritage/catatan.png" width="190" alt="Daftar Semua Catatan dalam keadaan kosong"> |
-| Editor Catatan | Kelola Jadwal | Profil Mahasiswa |
-| <img src="screenshots/modern-academic-heritage/editor.png" width="190" alt="Editor Tambah Catatan"> | <img src="screenshots/modern-academic-heritage/kelola_jadwal.png" width="190" alt="Halaman Kelola Jadwal"> | <img src="screenshots/modern-academic-heritage/profil.png" width="190" alt="Profil Mahasiswa yang belum diisi"> |
-| Mata Kuliah Saya | Prestasi Saya | |
-| <img src="screenshots/modern-academic-heritage/mata_kuliah.png" width="190" alt="Katalog Mata Kuliah Saya"> | <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | |
+| Editor Catatan | Kelola Jadwal | Form Tambah Mata Kuliah |
+| <img src="screenshots/modern-academic-heritage/editor.png" width="190" alt="Editor Tambah Catatan"> | <img src="screenshots/modern-academic-heritage/kelola_jadwal.png" width="190" alt="Halaman Kelola Jadwal"> | <img src="screenshots/modern-academic-heritage/form_jadwal.png" width="190" alt="Form menambah mata kuliah pada jadwal"> |
+| Profil Mahasiswa | Mata Kuliah Saya | Detail Mata Kuliah |
+| <img src="screenshots/modern-academic-heritage/profil.png" width="190" alt="Profil Mahasiswa yang belum diisi"> | <img src="screenshots/modern-academic-heritage/mata_kuliah.png" width="190" alt="Katalog Mata Kuliah Saya"> | <img src="screenshots/modern-academic-heritage/detail_mata_kuliah.png" width="190" alt="Detail jadwal dan catatan mata kuliah"> |
+| Prestasi Saya | | |
+| <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | | |
 
 ---
 
