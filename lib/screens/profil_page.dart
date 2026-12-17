@@ -48,14 +48,10 @@ class ProfilPage extends StatelessWidget {
               ),
             ),
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF172D55), Color(0xFF3157A0)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              borderRadius: BorderRadius.circular(Desain.radius),
+              color: tema.colorScheme.primary,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,17 +65,17 @@ class ProfilPage extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     CircleAvatar(
-                      radius: 28,
+                      radius: 24,
                       backgroundColor: Colors.white,
                       child: Text(
                         inisial,
                         style: const TextStyle(
                           color: Color(0xFF244780),
-                          fontSize: 25,
+                          fontSize: 21,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -110,7 +106,7 @@ class ProfilPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 12),
                 const Divider(color: Colors.white24),
                 const SizedBox(height: 8),
                 Text(

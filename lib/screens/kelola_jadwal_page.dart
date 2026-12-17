@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/jadwal.dart';
+import '../theme/desain.dart';
 import '../viewmodels/jadwal_view_model.dart';
 import '../widgets/dialog_pindah_kelas.dart';
 import '../widgets/editor_jadwal_dialog.dart';
@@ -326,6 +327,9 @@ class _KelolaJadwalPageState extends State<KelolaJadwalPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
         children: [
+          const PetunjukHalaman(
+            teks: 'Atur kelas mingguan atau perubahan untuk tanggal tertentu.',
+          ),
           Card(
             margin: EdgeInsets.zero,
             child: InkWell(

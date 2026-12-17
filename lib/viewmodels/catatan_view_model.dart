@@ -78,7 +78,8 @@ class CatatanViewModel extends ChangeNotifier {
       if (mataKuliah != null && c.mataKuliah != mataKuliah) return false;
       if (kunci.isEmpty) return true;
       return c.judul.toLowerCase().contains(kunci) ||
-          c.mataKuliah.toLowerCase().contains(kunci);
+          c.mataKuliah.toLowerCase().contains(kunci) ||
+          c.isi.toLowerCase().contains(kunci);
     }).toList();
     return urutan == UrutanCatatan.terbaru ? hasil : hasil.reversed.toList();
   }

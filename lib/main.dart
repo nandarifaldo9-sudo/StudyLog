@@ -5,6 +5,7 @@ import 'data/catatan_repository.dart';
 import 'data/database_helper.dart';
 import 'screens/home_shell.dart';
 import 'viewmodels/catatan_view_model.dart';
+import 'viewmodels/favorit_view_model.dart';
 import 'viewmodels/jadwal_view_model.dart';
 import 'viewmodels/profil_view_model.dart';
 
@@ -28,13 +29,14 @@ class StudyLogApp extends StatelessWidget {
     const latar = Color(0xFFF4F6FA);
     const utama = Color(0xFF244780);
     const garis = Color(0xFFDDE4EF);
-    const radius = 18.0;
+    const radius = 16.0;
     final tema = ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: utama,
         surface: Colors.white,
       ),
       useMaterial3: true,
+      visualDensity: VisualDensity.standard,
       scaffoldBackgroundColor: latar,
       appBarTheme: const AppBarTheme(
         backgroundColor: latar,
@@ -85,6 +87,11 @@ class StudyLogApp extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: Color(0xFFB3261E), width: 1.5),
         ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: garis,
+        thickness: 1,
+        space: 20,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -150,6 +157,7 @@ class StudyLogApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => JadwalViewModel()..muat()),
         ChangeNotifierProvider(create: (_) => ProfilViewModel()..muat()),
+        ChangeNotifierProvider(create: (_) => FavoritViewModel()..muat()),
       ],
       child: MaterialApp(
         title: 'StudyLog',

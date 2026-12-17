@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/draft_keys.dart';
 import '../data/jadwal.dart';
@@ -10,10 +11,9 @@ import 'daftar_catatan_page.dart';
 import 'dashboard_page.dart';
 import 'jadwal_page.dart';
 import 'tambah_catatan_page.dart';
-import 'profil_page.dart';
 import '../viewmodels/jadwal_view_model.dart';
 
-/// Kerangka utama: bottom navigation (Dashboard, Jadwal, Catatan, Profil).
+/// Kerangka utama: Hari Ini, Jadwal, dan Catatan.
 /// Jam "sekarang" dan status draft disimpan di sini supaya semua tab sinkron.
 class HomeShell extends StatefulWidget {
   final DateTime Function()? now;
@@ -29,6 +29,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late DateTime _sekarang;
   Timer? _jamTimer;
   Set<String> _adaDraft = {};
+  (JadwalKuliah, DateTime)? _draftTerakhir;
   late final JadwalViewModel _jadwalViewModel;
   int _generasiMuatDraft = 0;
 
@@ -75,8 +76,32 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       final ada = await muatMataKuliahBerdraft(
         _jadwalViewModel.semuaMataKuliah,
       );
+      final prefs = await SharedPreferences.getInstance();
+      final daftarDraft =
+          [
+            for (final nama in ada)
+              (
+                nama,
+                DateTime.tryParse(prefs.getString(kDraftWaktu(nama)) ?? ''),
+                DateTime.tryParse(prefs.getString(kDraftTanggal(nama)) ?? ''),
+              ),
+          ]..sort((a, b) {
+            final waktuA = a.$2;
+            final waktuB = b.$2;
+            if (waktuA == null) return waktuB == null ? 0 : 1;
+            if (waktuB == null) return -1;
+            return waktuB.compareTo(waktuA);
+          });
+      (JadwalKuliah, DateTime)? sesiDraft;
+      for (final item in daftarDraft) {
+        sesiDraft = _temukanSesiDraft(item.$1, tanggalAsal: item.$3);
+        if (sesiDraft != null) break;
+      }
       if (!mounted || generasi != _generasiMuatDraft) return;
-      setState(() => _adaDraft = ada);
+      setState(() {
+        _adaDraft = ada;
+        _draftTerakhir = sesiDraft;
+      });
     } catch (error) {
       if (!mounted || generasi != _generasiMuatDraft) return;
       ScaffoldMessenger.of(context)
@@ -85,6 +110,28 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           SnackBar(content: Text('Status draft gagal dimuat: $error')),
         );
     }
+  }
+
+  (JadwalKuliah, DateTime)? _temukanSesiDraft(
+    String nama, {
+    DateTime? tanggalAsal,
+  }) {
+    if (tanggalAsal != null) {
+      for (final jadwal in _jadwalViewModel.jadwalUntukTanggal(tanggalAsal)) {
+        if (jadwal.nama == nama) return (jadwal, tanggalAsal);
+      }
+    }
+    for (final jarak in [0, 1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6]) {
+      final tanggal = DateTime(
+        _sekarang.year,
+        _sekarang.month,
+        _sekarang.day + jarak,
+      );
+      for (final jadwal in _jadwalViewModel.jadwalUntukTanggal(tanggal)) {
+        if (jadwal.nama == nama) return (jadwal, tanggal);
+      }
+    }
+    return null;
   }
 
   void _jadwalBerubah() {
@@ -143,6 +190,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           DashboardPage(
             sekarang: _sekarang,
             adaDraft: _adaDraft,
+            draftTerakhir: _draftTerakhir,
             onTambahCatatan: _bukaForm,
             onPindahTab: (i) => setState(() => _tab = i),
           ),
@@ -152,7 +200,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onTambahCatatan: _bukaForm,
           ),
           DaftarCatatanPage(now: widget.now),
-          const ProfilPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -165,7 +212,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard),
-            label: 'Dashboard',
+            label: 'Hari Ini',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
@@ -176,11 +223,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             icon: Icon(Icons.sticky_note_2_outlined),
             selectedIcon: Icon(Icons.sticky_note_2),
             label: 'Catatan',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
           ),
         ],
       ),

@@ -85,8 +85,8 @@ void main() {
       expect(store.telusuri('zzz'), isEmpty);
     });
 
-    test('isi catatan tidak ikut dicari', () {
-      expect(store.telusuri('Geser'), isEmpty);
+    test('isi catatan ikut dicari', () {
+      expect(store.telusuri('Geser').single.judul, 'Caesar Cipher');
     });
 
     test('filter mata kuliah diterapkan bersama kata kunci', () {
@@ -101,6 +101,20 @@ void main() {
 
     expect(find.byType(CatatanCard), findsNWidgets(3));
     expect(find.byKey(const Key('kolomCari')), findsOneWidget);
+  });
+
+  testWidgets('Catatan dapat dikelompokkan per mata kuliah', (tester) async {
+    await bukaDaftar(tester);
+    await tester.tap(find.byKey(const Key('kelompokkanCatatan')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('grup_Jaringan Nirkabel')), findsOneWidget);
+    expect(find.byKey(const Key('grup_Kriptografi')), findsOneWidget);
+    expect(find.byType(CatatanCard), findsNWidgets(3));
+
+    await tester.tap(find.byKey(const Key('kelompokkanCatatan')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('grup_Kriptografi')), findsNothing);
   });
 
   testWidgets('Cari judul: hanya catatan yang cocok', (tester) async {
@@ -120,6 +134,20 @@ void main() {
 
     expect(find.byType(CatatanCard), findsNWidgets(2));
     expect(find.text('Topologi WLAN'), findsNothing);
+  });
+
+  testWidgets('Filter mata kuliah bekerja bersama pencarian isi', (
+    tester,
+  ) async {
+    await bukaDaftar(tester);
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kriptografi').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(CatatanCard), findsNWidgets(2));
+    await cari(tester, 'Geser');
+    expect(find.byType(CatatanCard), findsOneWidget);
+    expect(find.text('Caesar Cipher'), findsOneWidget);
   });
 
   testWidgets('Pencarian mencakup mata kuliah khusus yang sudah dicatat', (

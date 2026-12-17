@@ -27,60 +27,76 @@ class MataKuliahPage extends StatelessWidget {
               judul: 'Belum ada mata kuliah',
               deskripsi: 'Tambahkan kelas melalui menu Jadwal.',
             )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: mataKuliah.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final nama = mataKuliah[index];
-                final jadwal = <(int, JadwalKuliah)>[
-                  for (var hari = 1; hari <= 7; hari++)
-                    for (final j in jadwalVm.jadwalUntukHari(hari))
-                      if (j.nama == nama) (hari, j),
-                ];
-                final kode = jadwal.isEmpty ? null : jadwal.first.$2.kode;
-                final warna = warnaUntuk(nama);
-                return KartuBerbayang(
-                  onTap: () => Navigator.push<void>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DetailMataKuliahPage(nama: nama),
-                    ),
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: PetunjukHalaman(
+                    teks:
+                        '${mataKuliah.length} mata kuliah dari jadwal dan catatan tersimpan.',
                   ),
-                  child: Row(
-                    children: [
-                      KotakIkon(
-                        ikon: Icons.menu_book_outlined,
-                        warna: warna,
-                        ukuran: 46,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    itemCount: mataKuliah.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final nama = mataKuliah[index];
+                      final jadwal = <(int, JadwalKuliah)>[
+                        for (var hari = 1; hari <= 7; hari++)
+                          for (final j in jadwalVm.jadwalUntukHari(hari))
+                            if (j.nama == nama) (hari, j),
+                      ];
+                      final kode = jadwal.isEmpty ? null : jadwal.first.$2.kode;
+                      final warna = warnaUntuk(nama);
+                      return KartuBerbayang(
+                        onTap: () => Navigator.push<void>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => DetailMataKuliahPage(nama: nama),
+                          ),
+                        ),
+                        child: Row(
                           children: [
-                            Text(
-                              nama,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                            KotakIkon(
+                              ikon: Icons.menu_book_outlined,
+                              warna: warna,
+                              ukuran: 46,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    nama,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${kode ?? 'Kelas khusus / arsip'} • ${catatanVm.jumlahUntuk(nama)} catatan',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Desain.teksRedup,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${kode ?? 'Kelas khusus / arsip'} • ${catatanVm.jumlahUntuk(nama)} catatan',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Desain.teksRedup,
-                              ),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: Desain.teksRedup,
                             ),
                           ],
                         ),
-                      ),
-                      const Icon(Icons.chevron_right, color: Desain.teksRedup),
-                    ],
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+              ],
             ),
     );
   }
@@ -107,29 +123,35 @@ class DetailMataKuliahPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: warna.withAlpha(24),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(Desain.radius),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
                 KotakIkon(
                   ikon: Icons.menu_book_outlined,
                   warna: warna,
-                  ukuran: 50,
+                  ukuran: 44,
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  nama,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${catatanVm.jumlahUntuk(nama)} catatan tersimpan',
-                  style: const TextStyle(color: Desain.teksRedup),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nama,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${catatanVm.jumlahUntuk(nama)} catatan tersimpan',
+                        style: const TextStyle(color: Desain.teksRedup),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

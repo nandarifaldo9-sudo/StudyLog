@@ -6,14 +6,14 @@ class Desain {
 
   static const Color garis = Color(0xFFE5E8F0);
   static const Color teksRedup = Color(0xFF6B7385);
-  static const double radius = 18;
+  static const double radius = 16;
 
   /// Bayangan sangat halus untuk kartu.
   static List<BoxShadow> get bayangan => [
     BoxShadow(
       color: const Color(0xFF1B2A55).withAlpha(14),
-      blurRadius: 18,
-      offset: const Offset(0, 8),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
     ),
   ];
 }
@@ -36,7 +36,7 @@ class KartuBerbayang extends StatelessWidget {
     final bentuk = BorderRadius.circular(Desain.radius);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: bentuk,
         border: Border.all(color: Desain.garis),
         boxShadow: Desain.bayangan,
@@ -66,7 +66,7 @@ class JudulBagian extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.only(top: aksi == null ? 22 : 12, bottom: 10),
+      padding: EdgeInsets.only(top: aksi == null ? 18 : 10, bottom: 8),
       child: Row(
         children: [
           Container(
@@ -93,6 +93,23 @@ class JudulBagian extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Penjelasan singkat pada layar turunan, dengan jarak dan warna yang seragam.
+class PetunjukHalaman extends StatelessWidget {
+  final String teks;
+
+  const PetunjukHalaman({super.key, required this.teks});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Text(
+      teks,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: Desain.teksRedup, height: 1.35),
+    ),
+  );
 }
 
 /// Ikon di dalam kotak bersudut membulat dengan warna lembut.

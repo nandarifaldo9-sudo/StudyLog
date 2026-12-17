@@ -152,6 +152,9 @@ class _JadwalPageState extends State<JadwalPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          const PetunjukHalaman(
+            teks: 'Pilih tanggal untuk melihat kelas dan mulai catatan.',
+          ),
           Row(
             children: [
               IconButton(

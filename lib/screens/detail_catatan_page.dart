@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../data/jadwal.dart';
 import '../models/catatan.dart';
 import '../viewmodels/catatan_view_model.dart';
+import '../viewmodels/favorit_view_model.dart';
 import '../theme/warna_mata_kuliah.dart';
+import '../theme/desain.dart';
 import 'tambah_catatan_page.dart';
 
 /// Layar detail: isi lengkap catatan dan aksi pengelolaan.
@@ -77,10 +79,36 @@ class DetailCatatanPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<CatatanViewModel>().cari(catatan.id) ?? catatan;
+    final favoritVm = context.watch<FavoritViewModel>();
     final warna = warnaUntuk(c.mataKuliah);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Catatan')),
+      appBar: AppBar(
+        title: const Text('Detail Catatan'),
+        actions: [
+          IconButton(
+            tooltip: favoritVm.apakahFavorit(c.id)
+                ? 'Hapus dari favorit'
+                : 'Tandai favorit',
+            onPressed: () async {
+              try {
+                await favoritVm.ubah(c.id);
+              } catch (error) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Gagal menyimpan favorit: $error')),
+                  );
+                }
+              }
+            },
+            icon: Icon(
+              favoritVm.apakahFavorit(c.id)
+                  ? Icons.star_rounded
+                  : Icons.star_outline,
+            ),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -130,6 +158,7 @@ class DetailCatatanPage extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
+            const JudulBagian(judul: 'Isi catatan'),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -145,7 +174,7 @@ class DetailCatatanPage extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: FilledButton.icon(
                     onPressed: () => _ubah(context, c),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Ubah'),
@@ -153,9 +182,9 @@ class DetailCatatanPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.error,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
                     ),
                     onPressed: () => _hapus(context, c),
                     icon: const Icon(Icons.delete_outline),

@@ -5,10 +5,12 @@ import '../data/jadwal.dart';
 import '../theme/desain.dart';
 import '../theme/warna_mata_kuliah.dart';
 import '../viewmodels/catatan_view_model.dart';
+import '../viewmodels/favorit_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
 import '../viewmodels/profil_view_model.dart';
 import '../widgets/catatan_card.dart';
 import 'detail_catatan_page.dart';
+import 'profil_page.dart';
 
 String _formatSisa(int menit) {
   if (menit < 60) return '$menit menit';
@@ -17,27 +19,20 @@ String _formatSisa(int menit) {
   return sisa == 0 ? '$jam jam' : '$jam jam $sisa menit';
 }
 
-Widget _lingkaran(double ukuran, int alpha) => Container(
-  width: ukuran,
-  height: ukuran,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    color: Colors.white.withAlpha(alpha),
-  ),
-);
-
 class DashboardPage extends StatelessWidget {
   final DateTime sekarang;
   final Set<String> adaDraft;
+  final (JadwalKuliah, DateTime)? draftTerakhir;
   final void Function(JadwalKuliah, DateTime) onTambahCatatan;
 
-  /// 0 = Dashboard, 1 = Jadwal, 2 = Catatan, 3 = Profil.
+  /// 0 = Hari Ini, 1 = Jadwal, 2 = Catatan.
   final ValueChanged<int> onPindahTab;
 
   const DashboardPage({
     super.key,
     required this.sekarang,
     required this.adaDraft,
+    this.draftTerakhir,
     required this.onTambahCatatan,
     required this.onPindahTab,
   });
@@ -173,104 +168,88 @@ class DashboardPage extends StatelessWidget {
     const putihRedup = TextStyle(color: Colors.white70, fontSize: 13);
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(Desain.radius),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [warna, Color.lerp(warna, Colors.black, 0.35)!],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(right: -36, top: -36, child: _lingkaran(140, 24)),
-            Positioned(right: 48, bottom: -56, child: _lingkaran(112, 16)),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        decoration: BoxDecoration(color: Color.lerp(warna, Colors.black, 0.18)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Lencana(
+                teks: label,
+                warna: Colors.white,
+                ikon: sedangBerlangsung
+                    ? Icons.play_circle_outline
+                    : Icons.schedule,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                j.nama,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
                 children: [
-                  Lencana(
-                    teks: label,
-                    warna: Colors.white,
-                    ikon: sedangBerlangsung
-                        ? Icons.play_circle_outline
-                        : Icons.schedule,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    j.nama,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 22,
-                      height: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.schedule,
-                        size: 16,
-                        color: Colors.white70,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          '${j.jamTeks} • ${j.kode}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: putihRedup,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (sedangBerlangsung) ...[
-                    const SizedBox(height: 16),
-                    LinearProgressIndicator(
-                      value: ((menitSekarang - j.mulai) / (j.selesai - j.mulai))
-                          .clamp(0.0, 1.0)
-                          .toDouble(),
-                      minHeight: 6,
-                      color: Colors.white,
-                      backgroundColor: Colors.white24,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Sisa ${_formatSisa(j.selesai - menitSekarang)}',
+                  const Icon(Icons.schedule, size: 16, color: Colors.white70),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${j.jamTeks} • ${j.kode}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: putihRedup,
-                    ),
-                  ] else if (hariIni) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      'Mulai dalam ${_formatSisa(j.mulai - menitSekarang)}',
-                      style: putihRedup,
-                    ),
-                  ] else ...[
-                    const SizedBox(height: 8),
-                    Text(formatTanggalLengkap(tanggal), style: putihRedup),
-                  ],
-                  const SizedBox(height: 18),
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: warna,
-                    ),
-                    onPressed: jadwalViewModel.sedangMemuat || !bisaMencatat
-                        ? null
-                        : () => onTambahCatatan(j, tanggal),
-                    icon: const Icon(Icons.edit_note),
-                    label: Text(
-                      hariIni ? 'Catat sekarang' : 'Catat untuk tanggal ini',
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              if (sedangBerlangsung) ...[
+                const SizedBox(height: 12),
+                LinearProgressIndicator(
+                  value: ((menitSekarang - j.mulai) / (j.selesai - j.mulai))
+                      .clamp(0.0, 1.0)
+                      .toDouble(),
+                  minHeight: 6,
+                  color: Colors.white,
+                  backgroundColor: Colors.white24,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Sisa ${_formatSisa(j.selesai - menitSekarang)}',
+                  style: putihRedup,
+                ),
+              ] else if (hariIni) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Mulai dalam ${_formatSisa(j.mulai - menitSekarang)}',
+                  style: putihRedup,
+                ),
+              ] else ...[
+                const SizedBox(height: 8),
+                Text(formatTanggalLengkap(tanggal), style: putihRedup),
+              ],
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: warna,
+                ),
+                onPressed: jadwalViewModel.sedangMemuat || !bisaMencatat
+                    ? null
+                    : () => onTambahCatatan(j, tanggal),
+                icon: const Icon(Icons.edit_note),
+                label: Text(
+                  hariIni ? 'Catat sekarang' : 'Catat untuk tanggal ini',
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -279,6 +258,7 @@ class DashboardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CatatanViewModel>();
+    final favoritVm = context.watch<FavoritViewModel>();
     final jadwalViewModel = context.watch<JadwalViewModel>();
     final profil = context.watch<ProfilViewModel>().profil;
     final tema = Theme.of(context);
@@ -291,9 +271,12 @@ class DashboardPage extends StatelessWidget {
         kelasKhusus != null &&
         berikut.$1.kode == kelasKhusus.$1.kode &&
         hariSama(berikut.$2, kelasKhusus.$2);
-    final sudahDicatat = jadwal
-        .where((j) => vm.adaCatatanHariIni(j.nama, sekarang))
+    final kelasSelesai = jadwal
+        .where((j) => statusKuliah(j, sekarang) == StatusKuliah.selesai)
         .length;
+    final catatanHariIni = vm.semua
+        .where((catatan) => hariSama(catatan.waktu, sekarang))
+        .toList();
     final namaMataKuliah = {
       ...warnaMataKuliah.keys,
       ...jadwalViewModel.semuaMataKuliah,
@@ -302,9 +285,6 @@ class DashboardPage extends StatelessWidget {
     final maks = namaMataKuliah
         .map(vm.jumlahUntuk)
         .fold<int>(0, (a, b) => a > b ? a : b);
-    final judul = tema.textTheme.titleMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
 
     return Scaffold(
       appBar: AppBar(
@@ -319,7 +299,10 @@ class DashboardPage extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Buka profil mahasiswa',
-            onPressed: () => onPindahTab(3),
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfilPage()),
+            ),
             icon: const Icon(Icons.account_circle_outlined),
           ),
         ],
@@ -365,8 +348,43 @@ class DashboardPage extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _kartuUtama(context, jadwalViewModel, jadwal, bisaMencatat),
+          if (draftTerakhir != null) ...[
+            const SizedBox(height: 10),
+            KartuBerbayang(
+              onTap: bisaMencatat && !jadwalViewModel.sedangMemuat
+                  ? () => onTambahCatatan(draftTerakhir!.$1, draftTerakhir!.$2)
+                  : null,
+              child: Row(
+                children: [
+                  KotakIkon(
+                    ikon: Icons.drafts_outlined,
+                    warna: tema.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Lanjutkan draft',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          draftTerakhir!.$1.nama,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tema.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ],
           if (kelasKhusus != null && !kelasKhususSudahDiKartuUtama) ...[
             const SizedBox(height: 12),
             _kartuKelasKhusus(
@@ -401,29 +419,7 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.sticky_note_2_outlined,
-                  nilai: '${vm.jumlah}',
-                  label: 'Total catatan',
-                  warna: const Color(0xFF3949AB),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _KartuStat(
-                  ikon: Icons.trending_up,
-                  nilai: '${vm.jumlahMingguIni(sekarang)}',
-                  label: 'Minggu ini',
-                  warna: const Color(0xFF00897B),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          const JudulBagian(judul: 'Ringkasan hari ini'),
           Row(
             children: [
               Expanded(
@@ -434,7 +430,29 @@ class DashboardPage extends StatelessWidget {
                   warna: const Color(0xFFEF6C00),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _KartuStat(
+                  ikon: Icons.task_alt_outlined,
+                  nilai: '$kelasSelesai',
+                  label: 'Selesai',
+                  warna: const Color(0xFF00897B),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _KartuStat(
+                  ikon: Icons.sticky_note_2_outlined,
+                  nilai: '${catatanHariIni.length}',
+                  label: 'Catatan tercatat',
+                  warna: const Color(0xFF3949AB),
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: _KartuStat(
                   ikon: Icons.drafts_outlined,
@@ -445,76 +463,42 @@ class DashboardPage extends StatelessWidget {
               ),
             ],
           ),
-          if (jadwal.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            KartuBerbayang(
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 64,
-                    height: 64,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        SizedBox.expand(
-                          child: CircularProgressIndicator(
-                            value: sudahDicatat / jadwal.length,
-                            strokeWidth: 7,
-                            strokeCap: StrokeCap.round,
-                            backgroundColor: tema.colorScheme.primary.withAlpha(
-                              30,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '$sudahDicatat/${jadwal.length}',
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Catatan hari ini',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: judul,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '$sudahDicatat dari ${jadwal.length} mata kuliah',
-                          style: tema.textTheme.bodySmall?.copyWith(
-                            color: Desain.teksRedup,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
           JudulBagian(
-            judul: 'Catatan terbaru',
+            judul: 'Jadwal hari ini',
+            aksi: 'Lihat jadwal',
+            onAksi: () => onPindahTab(1),
+          ),
+          if (jadwal.isEmpty)
+            const KartuBerbayang(child: Text('Tidak ada kelas hari ini.'))
+          else
+            for (final kelas in jadwal) ...[
+              _BarisJadwalHariIni(
+                jadwal: kelas,
+                status: statusKuliah(kelas, sekarang),
+                onCatat: bisaMencatat && !jadwalViewModel.sedangMemuat
+                    ? () => onTambahCatatan(kelas, sekarang)
+                    : null,
+              ),
+              const SizedBox(height: 8),
+            ],
+          JudulBagian(
+            judul: 'Catatan hari ini',
             aksi: 'Lihat semua',
             onAksi: () => onPindahTab(2),
           ),
-          if (vm.jumlah == 0)
+          if (catatanHariIni.isEmpty)
             const KartuBerbayang(
               child: KeadaanKosong(
                 ikon: Icons.sticky_note_2_outlined,
-                judul: 'Belum ada catatan',
-                deskripsi: 'Catatan yang kamu tulis akan muncul di sini.',
+                judul: 'Belum ada catatan hari ini',
+                deskripsi: 'Catatan hari ini akan muncul di sini.',
               ),
             )
           else
-            for (final c in vm.terbaru(3))
+            for (final c in catatanHariIni.take(3))
               CatatanCard(
                 data: c,
+                favorit: favoritVm.apakahFavorit(c.id),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -541,6 +525,72 @@ class DashboardPage extends StatelessWidget {
   }
 }
 
+class _BarisJadwalHariIni extends StatelessWidget {
+  final JadwalKuliah jadwal;
+  final StatusKuliah status;
+  final VoidCallback? onCatat;
+
+  const _BarisJadwalHariIni({
+    required this.jadwal,
+    required this.status,
+    required this.onCatat,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final warna = warnaUntuk(jadwal.nama);
+    final (label, ikon) = switch (status) {
+      StatusKuliah.akanDatang => ('Akan datang', Icons.schedule),
+      StatusKuliah.berlangsung => (
+        'Sedang berlangsung',
+        Icons.play_circle_outline,
+      ),
+      StatusKuliah.selesai => ('Selesai', Icons.check_circle_outline),
+    };
+    final warnaStatus = switch (status) {
+      StatusKuliah.akanDatang => const Color(0xFF546E7A),
+      StatusKuliah.berlangsung => const Color(0xFF2E7D32),
+      StatusKuliah.selesai => const Color(0xFF777F8E),
+    };
+    return KartuBerbayang(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 50,
+            child: Text(
+              formatMenit(jadwal.mulai),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+          Container(width: 3, height: 52, color: warna),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  jadwal.nama,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Lencana(teks: label, warna: warnaStatus, ikon: ikon),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Catat ${jadwal.nama}',
+            onPressed: onCatat,
+            icon: const Icon(Icons.edit_note_outlined),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _KartuStat extends StatelessWidget {
   final IconData ikon;
   final String nilai;
@@ -558,24 +608,32 @@ class _KartuStat extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return KartuBerbayang(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.all(12),
+      child: Row(
         children: [
-          KotakIkon(ikon: ikon, warna: warna, ukuran: 36),
-          const SizedBox(height: 12),
-          Text(
-            nilai,
-            style: tema.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+          KotakIkon(ikon: ikon, warna: warna, ukuran: 30),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  nilai,
+                  style: tema.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: Desain.teksRedup,
+                    height: 1.1,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: tema.textTheme.bodySmall?.copyWith(color: Desain.teksRedup),
           ),
         ],
       ),

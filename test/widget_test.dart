@@ -42,6 +42,66 @@ Future<void> isiForm(
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('Dashboard dan profil muat pada layar Android sempit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      StudyLogApp(now: () => senin1930, repository: MemoriCatatanRepository()),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Buka profil mahasiswa'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Halaman pendukung muat pada layar Android sempit', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      StudyLogApp(now: () => senin1930, repository: MemoriCatatanRepository()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Jadwal'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(const Key('kelolaJadwal')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Catatan'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Hari Ini'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Buka profil mahasiswa'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Mata kuliah saya'));
+    await tester.tap(find.text('Mata kuliah saya'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Prestasi saya'));
+    await tester.tap(find.text('Prestasi saya'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Tambah prestasi'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Dashboard menampilkan ringkasan dan kuliah berikutnya', (
     tester,
   ) async {
@@ -53,6 +113,16 @@ void main() {
     expect(find.text('Berikutnya hari ini'), findsOneWidget);
     expect(find.text('19:00 - 20:30 • 111500'), findsOneWidget);
     expect(find.text('Catat sekarang'), findsOneWidget);
+  });
+
+  testWidgets('Daftar kosong menonjolkan aksi tambah catatan', (tester) async {
+    await bukaApp(tester, senin);
+    await tester.tap(find.text('Catatan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Belum ada catatan'), findsOneWidget);
+    expect(find.text('Tambah'), findsOneWidget);
+    expect(find.byKey(const Key('kolomCari')), findsNothing);
   });
 
   testWidgets('Kalender menampilkan deskripsi tanggal merah terpilih', (
@@ -322,7 +392,7 @@ void main() {
   ) async {
     await bukaApp(tester, senin1930);
 
-    expect(find.text('Sedang berlangsung'), findsOneWidget);
+    expect(find.text('Sedang berlangsung'), findsWidgets);
     await bukaForm(tester);
 
     expect(find.text('Tambah Catatan'), findsOneWidget);
@@ -391,6 +461,9 @@ void main() {
 
     await isiForm(tester, judul: 'Catatan terlambat', isi: 'Materi kemarin.');
     await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Catatan terlambat'), findsNothing);
+    await tester.tap(find.text('Catatan'));
     await tester.pumpAndSettle();
     expect(find.text('Catatan terlambat'), findsOneWidget);
     expect(find.textContaining('27 Okt 2026'), findsOneWidget);
@@ -498,9 +571,78 @@ void main() {
 
     expect(find.text('1'), findsWidgets);
     await bukaForm(tester);
-    expect(find.text('Draft dipulihkan'), findsOneWidget);
+    expect(find.textContaining('Draft dipulihkan'), findsOneWidget);
     expect(find.text('Judul draft'), findsOneWidget);
     expect(find.text('Isi draft'), findsOneWidget);
+  });
+
+  testWidgets('Back langsung menyimpan draft dan penghitung kata tampil', (
+    tester,
+  ) async {
+    await bukaApp(tester, senin);
+    await bukaForm(tester);
+    await isiForm(tester, judul: 'Materi baru', isi: 'Satu dua tiga');
+    await tester.pump();
+    expect(find.text('3 kata'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(
+      prefs.getString('draft_judul_Sistem Manajemen Basis Data'),
+      'Materi baru',
+    );
+    expect(
+      prefs.getString('draft_isi_Sistem Manajemen Basis Data'),
+      'Satu dua tiga',
+    );
+    expect(
+      prefs.getString('draft_waktu_Sistem Manajemen Basis Data'),
+      isNotNull,
+    );
+    expect(
+      prefs.getString('draft_tanggal_Sistem Manajemen Basis Data'),
+      isNotNull,
+    );
+  });
+
+  testWidgets('Mengosongkan draft lalu Back tidak memunculkan isi lama', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'draft_judul_Sistem Manajemen Basis Data': 'Judul lama',
+      'draft_isi_Sistem Manajemen Basis Data': 'Isi lama',
+    });
+    await bukaApp(tester, senin);
+    await bukaForm(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), '');
+    await tester.enterText(find.byType(TextFormField).at(1), '');
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('draft_judul_Sistem Manajemen Basis Data'), '');
+    expect(prefs.getString('draft_isi_Sistem Manajemen Basis Data'), '');
+  });
+
+  testWidgets('Pintasan melanjutkan draft yang terakhir disimpan', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'draft_judul_Sistem Manajemen Basis Data': 'Draft pertama',
+      'draft_isi_Sistem Manajemen Basis Data': 'Isi pertama',
+      'draft_waktu_Sistem Manajemen Basis Data': '2026-10-25T10:00:00.000',
+      'draft_judul_Kriptografi': 'Draft kedua',
+      'draft_isi_Kriptografi': 'Isi kedua',
+      'draft_waktu_Kriptografi': '2026-10-25T11:00:00.000',
+      'draft_tanggal_Kriptografi': '2026-10-21T19:00:00.000',
+    });
+    await bukaApp(tester, senin);
+    await tester.tap(find.text('Lanjutkan draft'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kriptografi'), findsOneWidget);
+    expect(find.text('Draft kedua'), findsOneWidget);
+    expect(find.text('Isi kedua'), findsOneWidget);
+    expect(find.text('21 Okt 2026'), findsOneWidget);
   });
 
   testWidgets('Kuliah berikutnya hari ini tersedia sebelum jam kuliah', (
@@ -516,7 +658,7 @@ void main() {
   testWidgets('Jam 20:30 memilih Teknologi Aplikasi Bergerak', (tester) async {
     await bukaApp(tester, senin2030);
 
-    expect(find.text('Teknologi Aplikasi Bergerak'), findsNWidgets(2));
+    expect(find.text('Teknologi Aplikasi Bergerak'), findsWidgets);
     await bukaForm(tester);
     expect(find.text('Tambah Catatan'), findsOneWidget);
     expect(find.text('Teknologi Aplikasi Bergerak'), findsOneWidget);

@@ -9,8 +9,14 @@ import '../theme/warna_mata_kuliah.dart';
 class CatatanCard extends StatelessWidget {
   final HasilCatatan data;
   final VoidCallback? onTap;
+  final bool favorit;
 
-  const CatatanCard({super.key, required this.data, this.onTap});
+  const CatatanCard({
+    super.key,
+    required this.data,
+    this.onTap,
+    this.favorit = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +45,15 @@ class CatatanCard extends StatelessWidget {
                           Flexible(
                             child: Lencana(teks: data.mataKuliah, warna: warna),
                           ),
+                          if (favorit) ...[
+                            const Spacer(),
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Color(0xFFAA6B12),
+                              size: 20,
+                              semanticLabel: 'Favorit',
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 10),

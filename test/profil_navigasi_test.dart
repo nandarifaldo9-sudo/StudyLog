@@ -21,7 +21,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profil'));
+    await tester.tap(find.byTooltip('Buka profil mahasiswa'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Isi profil'));
     await tester.pumpAndSettle();
@@ -54,7 +54,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Semua Catatan'), findsOneWidget);
     expect(
-      find.byKey(const Key('filter_Sistem Manajemen Basis Data')),
+      find.byKey(
+        const ValueKey('filterMataKuliah_Sistem Manajemen Basis Data'),
+      ),
       findsOneWidget,
     );
   });

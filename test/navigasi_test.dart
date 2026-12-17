@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Semua Catatan'), findsOneWidget);
 
-    await tester.tap(find.text('Dashboard'));
+    await tester.tap(find.text('Hari Ini'));
     await tester.pumpAndSettle();
     expect(find.text('StudyLog'), findsOneWidget);
   });
@@ -120,6 +120,45 @@ void main() {
     expect(find.text('Detail Catatan'), findsOneWidget);
     expect(find.text('Vigenere'), findsOneWidget);
     expect(find.text('Caesar Cipher'), findsNothing);
+  });
+
+  testWidgets('Perubahan edit harus dikonfirmasi sebelum dibuang', (
+    tester,
+  ) async {
+    await bukaApp(tester);
+    await tambahCatatan(tester, 'Caesar Cipher', 'Geser huruf.');
+    await bukaDetail(tester, 'Caesar Cipher');
+    await tester.tap(find.text('Ubah'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Belum disimpan');
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Buang perubahan?'), findsOneWidget);
+    await tester.tap(find.text('Lanjut menulis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ubah Catatan'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buang perubahan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Caesar Cipher'), findsOneWidget);
+  });
+
+  testWidgets('Favorit dapat ditandai dan difilter dari daftar', (
+    tester,
+  ) async {
+    await bukaApp(tester);
+    await tambahCatatan(tester, 'Caesar Cipher', 'Geser huruf.');
+    await bukaDetail(tester, 'Caesar Cipher');
+    await tester.tap(find.byTooltip('Tandai favorit'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Hapus dari favorit'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filterFavorit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Caesar Cipher'), findsOneWidget);
   });
 
   testWidgets('Hapus: Batal tidak menghapus, Hapus menghapus', (tester) async {

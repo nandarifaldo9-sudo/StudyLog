@@ -61,78 +61,98 @@ class PrestasiPage extends StatelessWidget {
               deskripsi:
                   'Catat lomba, sertifikasi, atau pencapaian akademikmu.',
             )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-              itemCount: daftar.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                final prestasi = daftar[index];
-                return KartuBerbayang(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const KotakIkon(
-                        ikon: Icons.emoji_events_outlined,
-                        warna: Color(0xFFAA6B12),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: PetunjukHalaman(
+                    teks:
+                        '${daftar.length} pencapaian tersimpan di perangkat ini.',
+                  ),
+                ),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    itemCount: daftar.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final prestasi = daftar[index];
+                      return KartuBerbayang(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              prestasi.judul,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
+                            const KotakIkon(
+                              ikon: Icons.emoji_events_outlined,
+                              warna: Color(0xFFAA6B12),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${prestasi.tingkat} • ${prestasi.tahun}',
-                              style: const TextStyle(
-                                color: Desain.teksRedup,
-                                fontSize: 13,
-                              ),
-                            ),
-                            if (prestasi.keterangan.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              Text(prestasi.keterangan),
-                            ],
-                            const SizedBox(height: 6),
-                            Wrap(
-                              spacing: 4,
-                              children: [
-                                TextButton.icon(
-                                  onPressed: () => Navigator.push<void>(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          UbahPrestasiPage(awal: prestasi),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    prestasi.judul,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  icon: const Icon(
-                                    Icons.edit_outlined,
-                                    size: 18,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${prestasi.tingkat} • ${prestasi.tahun}',
+                                    style: const TextStyle(
+                                      color: Desain.teksRedup,
+                                      fontSize: 13,
+                                    ),
                                   ),
-                                  label: const Text('Ubah'),
-                                ),
-                                TextButton.icon(
-                                  onPressed: () => _hapus(context, prestasi),
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    size: 18,
+                                  if (prestasi.keterangan.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Text(prestasi.keterangan),
+                                  ],
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 4,
+                                    children: [
+                                      TextButton.icon(
+                                        onPressed: () => Navigator.push<void>(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => UbahPrestasiPage(
+                                              awal: prestasi,
+                                            ),
+                                          ),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.edit_outlined,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Ubah'),
+                                      ),
+                                      TextButton.icon(
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
+                                        onPressed: () =>
+                                            _hapus(context, prestasi),
+                                        icon: const Icon(
+                                          Icons.delete_outline,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Hapus'),
+                                      ),
+                                    ],
                                   ),
-                                  label: const Text('Hapus'),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+              ],
             ),
     );
   }
@@ -213,6 +233,9 @@ class _UbahPrestasiPageState extends State<UbahPrestasiPage> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PetunjukHalaman(
+            teks: 'Simpan pencapaian akademik atau kegiatan selama kuliah.',
+          ),
           TextFormField(
             controller: _judul,
             decoration: const InputDecoration(labelText: 'Nama prestasi'),

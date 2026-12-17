@@ -20,9 +20,21 @@ Fitur dari proyek [Tugas Aplikasi Profile Mahasiswa](https://github.com/nandarif
 - **Profil mahasiswa**: nama, NIM, program studi, kampus, dan email opsional. Form memvalidasi isian wajib dan format email. Data disimpan lokal dengan `shared_preferences`.
 - **Mata kuliah saya**: katalog mengikuti jadwal yang aktif dan catatan tersimpan, termasuk catatan dari kelas yang sudah tidak terjadwal. Detail menampilkan jadwal mingguan dan membuka daftar catatan dengan filter mata kuliah.
 - **Prestasi saya**: tambah, ubah, dan hapus pencapaian dengan judul, tingkat, tahun, dan keterangan. Data tersimpan lokal; aplikasi tidak menampilkan prestasi contoh sebagai data pengguna.
-- **Dashboard**: menampilkan nama mahasiswa setelah profil diisi, dengan akses cepat ke tab Profil.
+- **Dashboard**: menampilkan nama mahasiswa setelah profil diisi, dengan akses cepat ke halaman Profil melalui ikon di AppBar.
 
 Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun atau cadangan otomatis. Fitur lanjutan yang paling berguna untuk mahasiswa adalah pengingat tenggat tugas, ekspor/impor cadangan data, dan sinkronisasi antarperangkat jika layanan akun tersedia.
+
+---
+
+## Penyempurnaan Pengalaman Pengguna
+
+- Seluruh layar memakai kartu, jarak, sudut, warna, input, dan tombol yang konsisten. Dashboard memadatkan kartu kelas dan ringkasan agar jadwal lebih cepat terlihat pada ponsel kecil; daftar kosong menonjolkan cara memulai catatan.
+- Halaman jadwal, kelola jadwal, mata kuliah, dan prestasi memberi petunjuk singkat. Pada detail catatan, **Ubah** menjadi aksi utama dan **Hapus** tampil sebagai aksi sekunder dengan warna peringatan.
+- Navigasi utama terdiri dari **Hari Ini, Jadwal, dan Catatan**. Profil tetap tersedia dari ikon di halaman Hari Ini.
+- Dashboard menampilkan kuliah berikutnya atau yang sedang berlangsung, ringkasan empat angka harian, serta urutan kelas hari ini dengan status teks dan ikon.
+- Editor menampilkan jumlah kata, status dan waktu simpan draft. Saat menekan Back, perubahan draft terbaru disimpan terlebih dahulu; perubahan catatan yang belum disimpan meminta konfirmasi.
+- Riwayat catatan dapat dicari melalui judul, isi, dan mata kuliah, lalu difilter berdasarkan mata kuliah atau favorit, diurutkan berdasarkan tanggal, serta dikelompokkan per mata kuliah.
+- Favorit dan waktu simpan draft memakai `shared_preferences`; tabel SQLite catatan tidak diubah. Draft terakhir yang masih memiliki jadwal dapat dibuka kembali dari Dashboard.
 
 ---
 
@@ -56,13 +68,13 @@ Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun
 
 **1. Pencarian**
 - Kolom cari di layar **Semua Catatan**, dengan tombol hapus pencarian (✕).
-- Mencocokkan **judul atau mata kuliah**, tidak membedakan huruf besar/kecil. Isi catatan tidak ikut dicari.
+- Mencocokkan **judul, isi, atau mata kuliah**, tidak membedakan huruf besar/kecil.
 - Hasil langsung berubah saat mengetik, dengan jumlah hasil dan pesan saat tidak ada yang cocok.
 - Logika ada di `CatatanViewModel.telusuri()`, sehingga layar tidak berisi logika pencarian.
 
 **2. Urutkan catatan**
 - Ikon urut di AppBar layar **Semua Catatan** memilih **Terbaru dulu** atau **Terlama dulu**.
-- Urutan berlaku bersama pencarian. Pilihan aktif dan jumlah catatan tampil di bawah judul, contoh: `Total 2 catatan • Terlama dulu`.
+- Urutan berlaku bersama pencarian, filter mata kuliah, dan filter favorit.
 - Logika ada di `CatatanViewModel.telusuri(..., urutan:)` dan enum `UrutanCatatan`.
 
 ---
@@ -129,7 +141,7 @@ Dependensi utama di `pubspec.yaml`:
 |---|---|
 | `provider` | State management (`ChangeNotifier`) |
 | `sqflite`, `path` | Database SQLite lokal |
-| `shared_preferences` | Penyimpanan draft, jadwal, profil, dan prestasi |
+| `shared_preferences` | Penyimpanan draft, jadwal, profil, prestasi, dan favorit |
 
 ---
 
