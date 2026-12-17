@@ -6,6 +6,7 @@ import 'data/database_helper.dart';
 import 'screens/home_shell.dart';
 import 'viewmodels/catatan_view_model.dart';
 import 'viewmodels/jadwal_view_model.dart';
+import 'viewmodels/profil_view_model.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,9 +25,9 @@ class StudyLogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const latar = Color(0xFFF6F7FB);
-    const utama = Color(0xFF3658A7);
-    const garis = Color(0xFFE5E8F0);
+    const latar = Color(0xFFF4F6FA);
+    const utama = Color(0xFF244780);
+    const garis = Color(0xFFDDE4EF);
     const radius = 18.0;
     final tema = ThemeData(
       colorScheme: ColorScheme.fromSeed(
@@ -140,18 +141,21 @@ class StudyLogApp extends StatelessWidget {
         }),
       ),
     );
-    return ChangeNotifierProvider(
-      create: (_) => CatatanViewModel(
-        repository ?? SqliteCatatanRepository(DatabaseHelper.instance),
-      )..muat(),
-      child: ChangeNotifierProvider(
-        create: (_) => JadwalViewModel()..muat(),
-        child: MaterialApp(
-          title: 'StudyLog',
-          debugShowCheckedModeBanner: false,
-          theme: tema,
-          home: HomeShell(now: now),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => CatatanViewModel(
+            repository ?? SqliteCatatanRepository(DatabaseHelper.instance),
+          )..muat(),
         ),
+        ChangeNotifierProvider(create: (_) => JadwalViewModel()..muat()),
+        ChangeNotifierProvider(create: (_) => ProfilViewModel()..muat()),
+      ],
+      child: MaterialApp(
+        title: 'StudyLog',
+        debugShowCheckedModeBanner: false,
+        theme: tema,
+        home: HomeShell(now: now),
       ),
     );
   }

@@ -10,9 +10,10 @@ import 'daftar_catatan_page.dart';
 import 'dashboard_page.dart';
 import 'jadwal_page.dart';
 import 'tambah_catatan_page.dart';
+import 'profil_page.dart';
 import '../viewmodels/jadwal_view_model.dart';
 
-/// Kerangka utama: bottom navigation (Dashboard, Jadwal, Catatan).
+/// Kerangka utama: bottom navigation (Dashboard, Jadwal, Catatan, Profil).
 /// Jam "sekarang" dan status draft disimpan di sini supaya semua tab sinkron.
 class HomeShell extends StatefulWidget {
   final DateTime Function()? now;
@@ -151,6 +152,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onTambahCatatan: _bukaForm,
           ),
           DaftarCatatanPage(now: widget.now),
+          const ProfilPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -174,6 +176,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             icon: Icon(Icons.sticky_note_2_outlined),
             selectedIcon: Icon(Icons.sticky_note_2),
             label: 'Catatan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
           ),
         ],
       ),

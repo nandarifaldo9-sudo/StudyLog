@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Topologi WLAN'), findsNothing);
   });
 
-  testWidgets('Filter menyertakan mata kuliah khusus yang sudah dicatat', (
+  testWidgets('Pencarian mencakup mata kuliah khusus yang sudah dicatat', (
     tester,
   ) async {
     final repo = await isiRepository();
@@ -134,20 +134,7 @@ void main() {
     );
     await bukaDaftar(tester, repository: repo);
 
-    final filter = find.byKey(const Key('filter_Kelas Pilihan'));
-    await tester.scrollUntilVisible(
-      filter,
-      200,
-      scrollable: find.descendant(
-        of: find.byKey(const Key('filterScroll')),
-        matching: find.byType(Scrollable),
-      ),
-    );
-    await tester.ensureVisible(filter);
-    await tester.pumpAndSettle();
-    expect(filter, findsOneWidget);
-    await tester.tap(filter);
-    await tester.pumpAndSettle();
+    await cari(tester, 'Kelas Pilihan');
 
     expect(find.byType(CatatanCard), findsOneWidget);
     expect(find.text('Catatan kelas pilihan'), findsOneWidget);

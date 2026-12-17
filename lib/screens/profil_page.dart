@@ -1,0 +1,413 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/profil_mahasiswa.dart';
+import '../theme/desain.dart';
+import '../viewmodels/catatan_view_model.dart';
+import '../viewmodels/jadwal_view_model.dart';
+import '../viewmodels/profil_view_model.dart';
+import 'mata_kuliah_page.dart';
+import 'prestasi_page.dart';
+
+class ProfilPage extends StatelessWidget {
+  const ProfilPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final profilVm = context.watch<ProfilViewModel>();
+    final catatanVm = context.watch<CatatanViewModel>();
+    final jadwalVm = context.watch<JadwalViewModel>();
+    final profil = profilVm.profil;
+    final tema = Theme.of(context);
+    final nama = profil.nama.isEmpty ? 'Lengkapi profilmu' : profil.nama;
+    final inisial = profil.nama.isEmpty
+        ? 'M'
+        : profil.nama.trim().substring(0, 1).toUpperCase();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Profil Mahasiswa')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        children: [
+          if (profilVm.sedangMemuat) const LinearProgressIndicator(),
+          if (profilVm.galat != null)
+            Card(
+              color: tema.colorScheme.errorContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(profilVm.galat!),
+                    TextButton(
+                      onPressed: profilVm.muat,
+                      child: const Text('Coba muat ulang'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF172D55), Color(0xFF3157A0)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'PROFIL AKADEMIK',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    letterSpacing: 1.6,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: Colors.white,
+                      child: Text(
+                        inisial,
+                        style: const TextStyle(
+                          color: Color(0xFF244780),
+                          fontSize: 25,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            nama,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: tema.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            profil.nim.isEmpty
+                                ? 'NIM belum diisi'
+                                : 'NIM ${profil.nim}',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                const Divider(color: Colors.white24),
+                const SizedBox(height: 8),
+                Text(
+                  profil.programStudi.isEmpty
+                      ? 'Program studi belum diisi'
+                      : profil.programStudi,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  profil.kampus.isEmpty ? 'Kampus belum diisi' : profil.kampus,
+                  style: const TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: !profilVm.sudahDimuat || profilVm.sedangMemuat
+                ? null
+                : () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(builder: (_) => const UbahProfilPage()),
+                  ),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(profil.nama.isEmpty ? 'Isi profil' : 'Ubah profil'),
+          ),
+          const JudulBagian(judul: 'Aktivitas akademik'),
+          Row(
+            children: [
+              Expanded(
+                child: _StatProfil(
+                  nilai: '${jadwalVm.semuaMataKuliah.length}',
+                  label: 'Mata kuliah',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatProfil(
+                  nilai: '${catatanVm.jumlah}',
+                  label: 'Catatan',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatProfil(
+                  nilai: '${profilVm.prestasi.length}',
+                  label: 'Prestasi',
+                ),
+              ),
+            ],
+          ),
+          const JudulBagian(judul: 'Jelajahi'),
+          _MenuProfil(
+            ikon: Icons.menu_book_outlined,
+            judul: 'Mata kuliah saya',
+            deskripsi: 'Jadwal dan catatan tiap mata kuliah',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const MataKuliahPage()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _MenuProfil(
+            ikon: Icons.emoji_events_outlined,
+            judul: 'Prestasi saya',
+            deskripsi: 'Simpan pencapaian selama kuliah',
+            onTap: profilVm.sudahDimuat
+                ? () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PrestasiPage()),
+                  )
+                : null,
+          ),
+          if (profil.email.isNotEmpty) ...[
+            const JudulBagian(judul: 'Kontak'),
+            KartuBerbayang(
+              child: Row(
+                children: [
+                  const Icon(Icons.mail_outline, color: Desain.teksRedup),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(profil.email)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _StatProfil extends StatelessWidget {
+  final String nilai;
+  final String label;
+
+  const _StatProfil({required this.nilai, required this.label});
+
+  @override
+  Widget build(BuildContext context) => KartuBerbayang(
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+    child: Column(
+      children: [
+        Text(
+          nilai,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 11, color: Desain.teksRedup),
+        ),
+      ],
+    ),
+  );
+}
+
+class _MenuProfil extends StatelessWidget {
+  final IconData ikon;
+  final String judul;
+  final String deskripsi;
+  final VoidCallback? onTap;
+
+  const _MenuProfil({
+    required this.ikon,
+    required this.judul,
+    required this.deskripsi,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => KartuBerbayang(
+    onTap: onTap,
+    child: Row(
+      children: [
+        KotakIkon(ikon: ikon, warna: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(judul, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                deskripsi,
+                style: const TextStyle(fontSize: 12, color: Desain.teksRedup),
+              ),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right, color: Desain.teksRedup),
+      ],
+    ),
+  );
+}
+
+class UbahProfilPage extends StatefulWidget {
+  const UbahProfilPage({super.key});
+
+  @override
+  State<UbahProfilPage> createState() => _UbahProfilPageState();
+}
+
+class _UbahProfilPageState extends State<UbahProfilPage> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nama;
+  late final TextEditingController _nim;
+  late final TextEditingController _prodi;
+  late final TextEditingController _kampus;
+  late final TextEditingController _email;
+  bool _menyimpan = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final profil = context.read<ProfilViewModel>().profil;
+    _nama = TextEditingController(text: profil.nama);
+    _nim = TextEditingController(text: profil.nim);
+    _prodi = TextEditingController(text: profil.programStudi);
+    _kampus = TextEditingController(text: profil.kampus);
+    _email = TextEditingController(text: profil.email);
+  }
+
+  @override
+  void dispose() {
+    _nama.dispose();
+    _nim.dispose();
+    _prodi.dispose();
+    _kampus.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  String? _wajib(String? nilai) =>
+      nilai == null || nilai.trim().isEmpty ? 'Wajib diisi' : null;
+
+  Future<void> _simpan() async {
+    if (!_formKey.currentState!.validate() || _menyimpan) return;
+    setState(() => _menyimpan = true);
+    try {
+      await context.read<ProfilViewModel>().simpanProfil(
+        ProfilMahasiswa(
+          nama: _nama.text.trim(),
+          nim: _nim.text.trim(),
+          programStudi: _prodi.text.trim(),
+          kampus: _kampus.text.trim(),
+          email: _email.text.trim(),
+        ),
+      );
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Profil berhasil disimpan')),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal menyimpan profil: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _menyimpan = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Ubah Profil')),
+    body: Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'Identitas mahasiswa',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Data ini tersimpan di perangkat ini.',
+            style: TextStyle(color: Desain.teksRedup),
+          ),
+          const SizedBox(height: 20),
+          TextFormField(
+            controller: _nama,
+            decoration: const InputDecoration(labelText: 'Nama lengkap'),
+            textCapitalization: TextCapitalization.words,
+            validator: _wajib,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _nim,
+            decoration: const InputDecoration(labelText: 'NIM'),
+            validator: _wajib,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _prodi,
+            decoration: const InputDecoration(labelText: 'Program studi'),
+            textCapitalization: TextCapitalization.words,
+            validator: _wajib,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _kampus,
+            decoration: const InputDecoration(labelText: 'Nama kampus'),
+            textCapitalization: TextCapitalization.words,
+            validator: _wajib,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _email,
+            decoration: const InputDecoration(labelText: 'Email (opsional)'),
+            keyboardType: TextInputType.emailAddress,
+            validator: (nilai) {
+              final email = nilai?.trim() ?? '';
+              if (email.isEmpty) return null;
+              return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
+                  ? null
+                  : 'Format email tidak valid';
+            },
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: _menyimpan ? null : _simpan,
+            icon: const Icon(Icons.save_outlined),
+            label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan profil'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

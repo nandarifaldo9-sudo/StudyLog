@@ -1,6 +1,6 @@
 # StudyLog — Aplikasi Catatan Perkuliahan
 
-Aplikasi catatan perkuliahan Android yang dibangun dengan **Flutter**. Catatan dikelompokkan per mata kuliah mengikuti **jadwal kuliah hari ini**, bekerja **tanpa internet**, dan **tetap tersimpan setelah aplikasi ditutup** karena memakai **SQLite lokal**.
+Aplikasi pendamping akademik Android yang dibangun dengan **Flutter**. Catatan dikelompokkan per mata kuliah mengikuti jadwal yang dipilih, bekerja **tanpa internet**, dan **tetap tersimpan setelah aplikasi ditutup** karena memakai **SQLite lokal**.
 
 > Tugas UTS kelompok — Program Studi Informatika, Universitas Mulia
 > Mata kuliah: Pemrograman Aplikasi Bergerak
@@ -13,6 +13,19 @@ Aplikasi catatan perkuliahan Android yang dibangun dengan **Flutter**. Catatan d
 
 ---
 
+## Integrasi Profil Mahasiswa
+
+Fitur dari proyek [Tugas Aplikasi Profile Mahasiswa](https://github.com/nandarifaldo9-sudo/Tugas-Aplikasi-Profile-Mahasiswa) telah disatukan ke navigasi StudyLog. Kode sumber profil dipelajari dari salinan lokal proyek tersebut; antarmuka dan penyimpanannya diimplementasikan ulang agar mengikuti data StudyLog.
+
+- **Profil mahasiswa**: nama, NIM, program studi, kampus, dan email opsional. Form memvalidasi isian wajib dan format email. Data disimpan lokal dengan `shared_preferences`.
+- **Mata kuliah saya**: katalog mengikuti jadwal yang aktif dan catatan tersimpan, termasuk catatan dari kelas yang sudah tidak terjadwal. Detail menampilkan jadwal mingguan dan membuka daftar catatan dengan filter mata kuliah.
+- **Prestasi saya**: tambah, ubah, dan hapus pencapaian dengan judul, tingkat, tahun, dan keterangan. Data tersimpan lokal; aplikasi tidak menampilkan prestasi contoh sebagai data pengguna.
+- **Dashboard**: menampilkan nama mahasiswa setelah profil diisi, dengan akses cepat ke tab Profil.
+
+Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun atau cadangan otomatis. Fitur lanjutan yang paling berguna untuk mahasiswa adalah pengingat tenggat tugas, ekspor/impor cadangan data, dan sinkronisasi antarperangkat jika layanan akun tersedia.
+
+---
+
 ## Fitur
 
 ### Dashboard (Beranda)
@@ -22,7 +35,7 @@ Aplikasi catatan perkuliahan Android yang dibangun dengan **Flutter**. Catatan d
 - **Kartu "Kuliah saat ini"** dengan tombol **CATAT SEKARANG** yang langsung membuka form untuk mata kuliah yang sedang berlangsung.
 - Setiap mata kuliah punya **card dengan warna khas**, jumlah catatan, dan tombol **TAMBAH CATATAN**.
 - Penanda **"Ada draft"** pada mata kuliah yang masih punya catatan belum selesai.
-- Pada **Sabtu dan Minggu** tidak ada jadwal, sehingga tombol tambah catatan tidak tersedia. Tombol **LIHAT SEMUA CATATAN** tetap ada setiap hari.
+- Jadwal awal pada **Sabtu dan Minggu** kosong; mahasiswa tetap dapat menambahkan kelas pada hari tersebut melalui menu Jadwal.
 
 ### Catatan: Create, Read, Update, Delete (CRUD)
 | Operasi | Cara |
@@ -32,7 +45,7 @@ Aplikasi catatan perkuliahan Android yang dibangun dengan **Flutter**. Catatan d
 | **Update** | Detail → UBAH → ubah judul/isi → SIMPAN PERUBAHAN |
 | **Delete** | Detail → HAPUS → dialog konfirmasi (BATAL / HAPUS) |
 
-- **Mata kuliah tidak dipilih manual.** Mata kuliah otomatis mengikuti card yang dipilih di dashboard.
+- Mata kuliah otomatis mengikuti kartu yang dipilih di Dashboard atau Jadwal; tab Catatan juga menyediakan pemilihan mata kuliah berdasarkan tanggal.
 - **Validasi**: field kosong dan field yang hanya berisi spasi ditolak (memakai `trim()`).
 - **Tanggal dan jam pembuatan** tampil lengkap pada card dan Detail, contoh: `Jumat, 30 Okt 2026 • 19:28`.
 - **Umpan balik**: `SnackBar` untuk status berhasil maupun gagal, serta dialog konfirmasi sebelum menghapus.
@@ -116,8 +129,7 @@ Dependensi utama di `pubspec.yaml`:
 |---|---|
 | `provider` | State management (`ChangeNotifier`) |
 | `sqflite`, `path` | Database SQLite lokal |
-| `sqflite_common_ffi_web` | Pendukung SQLite saat dijalankan di web |
-| `shared_preferences` | Penyimpanan draft otomatis |
+| `shared_preferences` | Penyimpanan draft, jadwal, profil, dan prestasi |
 
 ---
 

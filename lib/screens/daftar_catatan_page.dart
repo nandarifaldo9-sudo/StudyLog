@@ -2,20 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../theme/desain.dart';
-import '../theme/warna_mata_kuliah.dart';
 import '../viewmodels/catatan_view_model.dart';
-import '../viewmodels/jadwal_view_model.dart';
 import '../widgets/catatan_card.dart';
 import 'detail_catatan_page.dart';
 import 'tambah_dari_daftar.dart';
 
-/// Layar Daftar: semua catatan dari CatatanViewModel, dengan pencarian,
-/// filter per mata kuliah, dan pengurutan.
+/// Layar Daftar: catatan dengan pencarian, pengurutan, dan filter saat dibuka
+/// dari detail mata kuliah.
 class DaftarCatatanPage extends StatefulWidget {
   /// [now] dipakai pengujian agar hari/jam bisa diatur.
   final DateTime Function()? now;
+  final String? mataKuliahAwal;
 
-  const DaftarCatatanPage({super.key, this.now});
+  const DaftarCatatanPage({super.key, this.now, this.mataKuliahAwal});
 
   @override
   State<DaftarCatatanPage> createState() => _DaftarCatatanPageState();
@@ -28,6 +27,12 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
 
   /// null = semua mata kuliah.
   String? _mataKuliah;
+
+  @override
+  void initState() {
+    super.initState();
+    _mataKuliah = widget.mataKuliahAwal;
+  }
 
   @override
   void dispose() {
@@ -66,7 +71,6 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CatatanViewModel>();
-    final jadwalViewModel = context.watch<JadwalViewModel>();
     final hasil = vm.telusuri(
       _kataKunci,
       urutan: _urutan,
@@ -147,6 +151,19 @@ class _DaftarCatatanPageState extends State<DaftarCatatanPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: _kolomPencarian(),
           ),
+          if (_mataKuliah != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  key: Key('filter_$_mataKuliah'),
+                  label: Text(_mataKuliah!),
+                  tooltip: 'Hapus filter mata kuliah',
+                  onDeleted: () => setState(() => _mataKuliah = null),
+                ),
+              ),
+            ),
           if (adaFilter && hasil.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

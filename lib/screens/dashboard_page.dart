@@ -6,6 +6,7 @@ import '../theme/desain.dart';
 import '../theme/warna_mata_kuliah.dart';
 import '../viewmodels/catatan_view_model.dart';
 import '../viewmodels/jadwal_view_model.dart';
+import '../viewmodels/profil_view_model.dart';
 import '../widgets/catatan_card.dart';
 import 'detail_catatan_page.dart';
 
@@ -30,7 +31,7 @@ class DashboardPage extends StatelessWidget {
   final Set<String> adaDraft;
   final void Function(JadwalKuliah, DateTime) onTambahCatatan;
 
-  /// 0 = Dashboard, 1 = Jadwal, 2 = Catatan.
+  /// 0 = Dashboard, 1 = Jadwal, 2 = Catatan, 3 = Profil.
   final ValueChanged<int> onPindahTab;
 
   const DashboardPage({
@@ -279,6 +280,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<CatatanViewModel>();
     final jadwalViewModel = context.watch<JadwalViewModel>();
+    final profil = context.watch<ProfilViewModel>().profil;
     final tema = Theme.of(context);
     final bisaMencatat = !vm.sedangMemuat && vm.galat == null;
     final jadwal = jadwalViewModel.jadwalUntukTanggal(sekarang);
@@ -314,6 +316,13 @@ class DashboardPage extends StatelessWidget {
             const Text('StudyLog'),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Buka profil mahasiswa',
+            onPressed: () => onPindahTab(3),
+            icon: const Icon(Icons.account_circle_outlined),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -325,6 +334,18 @@ class DashboardPage extends StatelessWidget {
               color: const Color(0xFF202638),
             ),
           ),
+          if (profil.nama.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              profil.nama,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tema.textTheme.titleMedium?.copyWith(
+                color: tema.colorScheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
           const SizedBox(height: 4),
           Row(
             children: [

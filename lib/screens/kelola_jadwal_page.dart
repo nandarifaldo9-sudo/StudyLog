@@ -162,22 +162,6 @@ class _KelolaJadwalPageState extends State<KelolaJadwalPage> {
     );
   }
 
-  Future<void> _hapusUntukTanggal(JadwalKuliah jadwal) async {
-    final vm = context.read<JadwalViewModel>();
-    if (vm.sedangMemuat || vm.galat != null) return;
-    final tanggal = _tanggal;
-    final konfirmasi = await _konfirmasiHapus(
-      judul: 'Hapus kelas pada tanggal ini?',
-      pesan:
-          '${jadwal.nama} hanya akan dihapus dari ${formatTanggalPendek(tanggal)}.',
-    );
-    if (konfirmasi != true || !mounted) return;
-    await _jalankan(
-      () => vm.hapusKelasPadaTanggal(tanggal, jadwal.kode),
-      'Kelas tanggal tertentu dihapus',
-    );
-  }
-
   Widget _judulBagian({
     required IconData ikon,
     required String judul,
