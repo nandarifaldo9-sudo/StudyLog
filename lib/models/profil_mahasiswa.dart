@@ -4,6 +4,7 @@ class ProfilMahasiswa {
   final String programStudi;
   final String kampus;
   final String email;
+  final String fotoPath;
 
   const ProfilMahasiswa({
     this.nama = '',
@@ -11,6 +12,7 @@ class ProfilMahasiswa {
     this.programStudi = '',
     this.kampus = '',
     this.email = '',
+    this.fotoPath = '',
   });
 
   Map<String, String> toJson() => {
@@ -19,6 +21,7 @@ class ProfilMahasiswa {
     'programStudi': programStudi,
     'kampus': kampus,
     'email': email,
+    'fotoPath': fotoPath,
   };
 
   factory ProfilMahasiswa.fromJson(Map<String, dynamic> json) =>
@@ -28,6 +31,7 @@ class ProfilMahasiswa {
         programStudi: json['programStudi'] as String? ?? '',
         kampus: json['kampus'] as String? ?? '',
         email: json['email'] as String? ?? '',
+        fotoPath: json['fotoPath'] as String? ?? '',
       );
 }
 

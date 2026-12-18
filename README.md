@@ -1,15 +1,10 @@
-# StudyLog — Aplikasi Catatan Perkuliahan
+<p align="center"><img src="assets/branding/studylog_icon_1024.png" width="112" alt="Ikon StudyLog"></p>
+<h1 align="center">StudyLog</h1>
+<p align="center">Catatan kuliah yang mengikuti jadwalmu dan tetap bisa digunakan tanpa internet.</p>
+<p align="center"><a href="https://drive.google.com/file/d/1VawqErV_PF8KuG7oNVX-FZudcpfxo3sF/view?usp=sharing">Video demo</a> · <a href="#cuplikan-layar">Cuplikan layar</a> · <a href="#instalasi">Instalasi</a> · <a href="https://github.com/nandarifaldo9-sudo/StudyLog">Repositori</a></p>
+<p align="center">Tugas UTS kelompok · Pemrograman Aplikasi Bergerak · Universitas Mulia</p>
 
-Aplikasi pendamping akademik Android yang dibangun dengan **Flutter**. Catatan dikelompokkan per mata kuliah mengikuti jadwal yang dipilih, bekerja **tanpa internet**, dan **tetap tersimpan setelah aplikasi ditutup** karena memakai **SQLite lokal**.
-
-> Tugas UTS kelompok — Program Studi Informatika, Universitas Mulia
-> Mata kuliah: Pemrograman Aplikasi Bergerak
-
-| | |
-|---|---|
-| **Video demo** | [https://drive.google.com/file/d/1VawqErV_PF8KuG7oNVX-FZudcpfxo3sF/view?usp=sharing](#video-demo) |
-| **Repository** | https://github.com/nandarifaldo9-sudo/StudyLog |
-| **Perwakilan demo** | Fachrel Kiesha Safyolla |
+StudyLog adalah aplikasi pendamping akademik Android yang dibangun dengan Flutter. Jadwal, catatan, profil, dan prestasi tersimpan di perangkat. Catatan memakai SQLite lokal sehingga tetap tersedia setelah aplikasi ditutup.
 
 ---
 
@@ -17,12 +12,14 @@ Aplikasi pendamping akademik Android yang dibangun dengan **Flutter**. Catatan d
 
 Fitur dari proyek [Tugas Aplikasi Profile Mahasiswa](https://github.com/nandarifaldo9-sudo/Tugas-Aplikasi-Profile-Mahasiswa) telah disatukan ke navigasi StudyLog. Kode sumber profil dipelajari dari salinan lokal proyek tersebut; antarmuka dan penyimpanannya diimplementasikan ulang agar mengikuti data StudyLog.
 
-- **Profil mahasiswa**: nama, NIM, program studi, kampus, dan email opsional. Form memvalidasi isian wajib dan format email. Data disimpan lokal dengan `shared_preferences`.
+- **Profil mahasiswa**: nama, NIM, program studi, kampus, email opsional, dan foto dari galeri. Form memvalidasi isian wajib dan format email. Identitas disimpan dengan `shared_preferences`; foto disalin ke penyimpanan aplikasi di perangkat.
 - **Mata kuliah saya**: katalog mengikuti jadwal yang aktif dan catatan tersimpan, termasuk catatan dari kelas yang sudah tidak terjadwal. Detail menampilkan jadwal mingguan dan membuka daftar catatan dengan filter mata kuliah.
 - **Prestasi saya**: tambah, ubah, dan hapus pencapaian dengan judul, tingkat, tahun, dan keterangan. Data tersimpan lokal; aplikasi tidak menampilkan prestasi contoh sebagai data pengguna.
 - **Dashboard**: menampilkan nama mahasiswa setelah profil diisi, dengan akses cepat ke halaman Profil melalui ikon di AppBar.
 
-Profil dan prestasi disimpan di perangkat yang sama. Belum ada sinkronisasi akun atau cadangan otomatis. Fitur lanjutan yang paling berguna untuk mahasiswa adalah pengingat tenggat tugas, ekspor/impor cadangan data, dan sinkronisasi antarperangkat jika layanan akun tersedia.
+Profil dan prestasi disimpan di perangkat yang sama. Foto profil dapat diganti atau dihapus dari form Ubah Profil. Belum ada sinkronisasi akun atau cadangan otomatis. Fitur lanjutan yang paling berguna untuk mahasiswa adalah pengingat tenggat tugas, ekspor/impor cadangan data, dan sinkronisasi antarperangkat jika layanan akun tersedia.
+
+Untuk mengisi foto: buka **Profil Mahasiswa → Isi profil/Ubah profil → Pilih foto profil**, pilih gambar dari galeri, lengkapi identitas, lalu tekan **Simpan profil**. Foto dapat diganti atau dihapus dari form yang sama.
 
 ---
 
@@ -92,7 +89,7 @@ Sumber font: [Libre Baskerville](https://github.com/google/fonts/tree/main/ofl/l
 
 ## Cuplikan Layar
 
-Sepuluh tangkapan layar berikut diambil langsung dari APK debug terbaru pada perangkat Android. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; galeri tidak memakai data contoh.
+Sebelas tangkapan layar berikut diambil langsung dari perangkat Android. Sepuluh layar awal berasal dari APK debug sebelumnya; form foto profil berasal dari APK release terbaru. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; galeri tidak memakai data contoh atau foto pribadi.
 
 | Hari Ini | Jadwal | Semua Catatan |
 |:---:|:---:|:---:|
@@ -101,8 +98,8 @@ Sepuluh tangkapan layar berikut diambil langsung dari APK debug terbaru pada per
 | <img src="screenshots/modern-academic-heritage/editor.png" width="190" alt="Editor Tambah Catatan"> | <img src="screenshots/modern-academic-heritage/kelola_jadwal.png" width="190" alt="Halaman Kelola Jadwal"> | <img src="screenshots/modern-academic-heritage/form_jadwal.png" width="190" alt="Form menambah mata kuliah pada jadwal"> |
 | Profil Mahasiswa | Mata Kuliah Saya | Detail Mata Kuliah |
 | <img src="screenshots/modern-academic-heritage/profil.png" width="190" alt="Profil Mahasiswa yang belum diisi"> | <img src="screenshots/modern-academic-heritage/mata_kuliah.png" width="190" alt="Katalog Mata Kuliah Saya"> | <img src="screenshots/modern-academic-heritage/detail_mata_kuliah.png" width="190" alt="Detail jadwal dan catatan mata kuliah"> |
-| Prestasi Saya | | |
-| <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | | |
+| Prestasi Saya | Form Foto Profil | |
+| <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | <img src="screenshots/modern-academic-heritage/form_profil_foto.png" width="190" alt="Form Ubah Profil dengan tombol Pilih foto profil"> | |
 
 ---
 
@@ -153,6 +150,7 @@ Dependensi utama di `pubspec.yaml`:
 | `provider` | State management (`ChangeNotifier`) |
 | `sqflite`, `path` | Database SQLite lokal |
 | `shared_preferences` | Penyimpanan draft, jadwal, profil, prestasi, dan favorit |
+| `image_picker`, `path_provider` | Memilih foto dari galeri dan menyimpannya di direktori aplikasi |
 
 ---
 
@@ -187,6 +185,15 @@ Atau di Android Studio: pilih perangkat di toolbar, lalu klik tombol hijau **▶
 | `flutter test` | Menjalankan seluruh pengujian |
 | `flutter clean` | Membersihkan cache build |
 | `flutter run --release` | Jalankan mode release (tanpa koneksi debug) |
+
+### Build dan instal APK release
+
+```bash
+flutter build apk --release
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
+
+APK release tersedia di `build/app/outputs/flutter-apk/app-release.apk`. Konfigurasi Android saat ini menandatangani build release dengan kunci debug untuk pengujian langsung di perangkat; distribusi publik memerlukan kunci rilis milik pengembang.
 
 ### 4. Mencoba aplikasi pada hari non-kuliah
 

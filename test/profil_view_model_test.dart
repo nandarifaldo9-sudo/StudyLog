@@ -18,6 +18,7 @@ void main() {
           programStudi: 'Informatika',
           kampus: 'Universitas Mulia',
           email: 'alya@example.com',
+          fotoPath: '/data/foto_profil/profil.jpg',
         ),
       );
       await pertama.simpanPrestasi(
@@ -31,6 +32,7 @@ void main() {
       await kedua.muat();
       expect(kedua.profil.nama, 'Alya Putri');
       expect(kedua.profil.nim, '2411001');
+      expect(kedua.profil.fotoPath, '/data/foto_profil/profil.jpg');
       expect(kedua.prestasi.single.judul, 'Juara lomba karya ilmiah');
 
       await kedua.simpanPrestasi(

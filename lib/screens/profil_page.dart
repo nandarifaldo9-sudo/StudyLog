@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../models/profil_mahasiswa.dart';
@@ -68,17 +73,10 @@ class ProfilPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    CircleAvatar(
+                    _AvatarProfil(
+                      path: profil.fotoPath,
+                      inisial: inisial,
                       radius: 24,
-                      backgroundColor: Colors.white,
-                      child: Text(
-                        inisial,
-                        style: const TextStyle(
-                          color: Desain.utama,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -202,6 +200,47 @@ class ProfilPage extends StatelessWidget {
   }
 }
 
+class _AvatarProfil extends StatelessWidget {
+  const _AvatarProfil({
+    required this.path,
+    required this.inisial,
+    required this.radius,
+  });
+
+  final String path;
+  final String inisial;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Center(
+      child: Text(
+        inisial,
+        style: TextStyle(
+          color: Desain.utama,
+          fontSize: radius * .85,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+    return ClipOval(
+      child: ColoredBox(
+        color: Colors.white,
+        child: SizedBox.square(
+          dimension: radius * 2,
+          child: path.isEmpty
+              ? fallback
+              : Image.file(
+                  File(path),
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => fallback,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
 class _StatProfil extends StatelessWidget {
   final String nilai;
   final String label;
@@ -283,6 +322,8 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
   late final TextEditingController _kampus;
   late final TextEditingController _email;
   bool _menyimpan = false;
+  XFile? _fotoDipilih;
+  late String _fotoPath;
 
   @override
   void initState() {
@@ -293,7 +334,47 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
     _prodi = TextEditingController(text: profil.programStudi);
     _kampus = TextEditingController(text: profil.kampus);
     _email = TextEditingController(text: profil.email);
+    _fotoPath = profil.fotoPath;
+    _pulihkanFotoTerpilih();
   }
+
+  Future<void> _pulihkanFotoTerpilih() async {
+    try {
+      final response = await ImagePicker().retrieveLostData();
+      if (!mounted ||
+          response.isEmpty ||
+          response.files == null ||
+          response.files!.isEmpty) {
+        return;
+      }
+      setState(() => _fotoDipilih = response.files!.first);
+    } catch (_) {
+      // Foto lama tetap dapat digunakan jika pemulihan pemilih gambar gagal.
+    }
+  }
+
+  Future<void> _pilihFoto() async {
+    try {
+      final foto = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (foto != null && mounted) setState(() => _fotoDipilih = foto);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Foto gagal dipilih. Coba lagi.')),
+        );
+      }
+    }
+  }
+
+  void _hapusFoto() => setState(() {
+    _fotoDipilih = null;
+    _fotoPath = '';
+  });
 
   @override
   void dispose() {
@@ -311,16 +392,47 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
   Future<void> _simpan() async {
     if (!_formKey.currentState!.validate() || _menyimpan) return;
     setState(() => _menyimpan = true);
+    final profilVm = context.read<ProfilViewModel>();
+    final fotoSebelumnya = profilVm.profil.fotoPath;
+    String? fotoBaru;
     try {
-      await context.read<ProfilViewModel>().simpanProfil(
+      if (_fotoDipilih != null) {
+        final documents = await getApplicationDocumentsDirectory();
+        final direktori = Directory(p.join(documents.path, 'foto_profil'));
+        await direktori.create(recursive: true);
+        final ekstensi = p.extension(_fotoDipilih!.path).toLowerCase();
+        final ekstensiAman =
+            {'.jpg', '.jpeg', '.png', '.webp'}.contains(ekstensi)
+            ? ekstensi
+            : '.jpg';
+        fotoBaru = p.join(
+          direktori.path,
+          'profil_${DateTime.now().microsecondsSinceEpoch}$ekstensiAman',
+        );
+        await File(_fotoDipilih!.path).copy(fotoBaru);
+      }
+      await profilVm.simpanProfil(
         ProfilMahasiswa(
           nama: _nama.text.trim(),
           nim: _nim.text.trim(),
           programStudi: _prodi.text.trim(),
           kampus: _kampus.text.trim(),
           email: _email.text.trim(),
+          fotoPath: fotoBaru ?? _fotoPath,
         ),
       );
+      if (fotoSebelumnya.isNotEmpty &&
+          fotoSebelumnya != (fotoBaru ?? _fotoPath)) {
+        try {
+          final documents = await getApplicationDocumentsDirectory();
+          final direktori = p.join(documents.path, 'foto_profil');
+          if (p.isWithin(direktori, fotoSebelumnya)) {
+            await File(fotoSebelumnya).delete();
+          }
+        } catch (_) {
+          // Pembersihan foto lama tidak boleh membatalkan profil yang sudah tersimpan.
+        }
+      }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
@@ -328,6 +440,11 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
         const SnackBar(content: Text('Profil berhasil disimpan')),
       );
     } catch (e) {
+      if (fotoBaru != null) {
+        try {
+          await File(fotoBaru).delete();
+        } catch (_) {}
+      }
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -355,6 +472,46 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
           const Text(
             'Data ini tersimpan di perangkat ini.',
             style: TextStyle(color: Desain.teksRedup),
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: _AvatarProfil(
+              path: _fotoDipilih?.path ?? _fotoPath,
+              inisial: _nama.text.trim().isEmpty
+                  ? 'M'
+                  : _nama.text.trim().substring(0, 1).toUpperCase(),
+              radius: 48,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  onPressed: _menyimpan ? null : _pilihFoto,
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(
+                    _fotoDipilih == null && _fotoPath.isEmpty
+                        ? 'Pilih foto profil'
+                        : 'Ganti foto',
+                  ),
+                ),
+                if (_fotoDipilih != null || _fotoPath.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: _menyimpan ? null : _hapusFoto,
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Hapus foto'),
+                  ),
+              ],
+            ),
+          ),
+          const Center(
+            child: Text(
+              'Foto hanya tersimpan di perangkat ini.',
+              style: TextStyle(color: Desain.teksRedup),
+            ),
           ),
           const SizedBox(height: 20),
           TextFormField(

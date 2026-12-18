@@ -25,6 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Isi profil'));
     await tester.pumpAndSettle();
+    expect(find.text('Pilih foto profil'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Nama lengkap'),
       'Alya Putri',
