@@ -12,14 +12,14 @@ StudyLog adalah aplikasi pendamping akademik Android yang dibangun dengan Flutte
 
 Fitur dari proyek [Tugas Aplikasi Profile Mahasiswa](https://github.com/nandarifaldo9-sudo/Tugas-Aplikasi-Profile-Mahasiswa) telah disatukan ke navigasi StudyLog. Kode sumber profil dipelajari dari salinan lokal proyek tersebut; antarmuka dan penyimpanannya diimplementasikan ulang agar mengikuti data StudyLog.
 
-- **Profil mahasiswa**: nama, NIM, program studi, kampus, email opsional, dan foto dari galeri. Form memvalidasi isian wajib dan format email. Identitas disimpan dengan `shared_preferences`; foto disalin ke penyimpanan aplikasi di perangkat.
+- **Profil mahasiswa**: nama, NIM, program studi, kampus, email opsional, dan foto dari galeri. Sebelum disimpan, foto dapat digeser, diperbesar, diperkecil, dan dimiringkan dalam bingkai tetap 1:1. Form memvalidasi isian wajib dan format email. Identitas disimpan dengan `shared_preferences`; foto hasil edit disalin ke penyimpanan aplikasi di perangkat.
 - **Mata kuliah saya**: katalog mengikuti jadwal yang aktif dan catatan tersimpan, termasuk catatan dari kelas yang sudah tidak terjadwal. Detail menampilkan jadwal mingguan dan membuka daftar catatan dengan filter mata kuliah.
 - **Prestasi saya**: tambah, ubah, dan hapus pencapaian dengan judul, tingkat, tahun, dan keterangan. Data tersimpan lokal; aplikasi tidak menampilkan prestasi contoh sebagai data pengguna.
 - **Dashboard**: menampilkan nama mahasiswa setelah profil diisi, dengan akses cepat ke halaman Profil melalui ikon di AppBar.
 
 Profil dan prestasi disimpan di perangkat yang sama. Foto profil dapat diganti atau dihapus dari form Ubah Profil. Belum ada sinkronisasi akun atau cadangan otomatis. Fitur lanjutan yang paling berguna untuk mahasiswa adalah pengingat tenggat tugas, ekspor/impor cadangan data, dan sinkronisasi antarperangkat jika layanan akun tersedia.
 
-Untuk mengisi foto: buka **Profil Mahasiswa → Isi profil/Ubah profil → Pilih foto profil**, pilih gambar dari galeri, lengkapi identitas, lalu tekan **Simpan profil**. Foto dapat diganti atau dihapus dari form yang sama.
+Untuk mengisi foto: buka **Profil Mahasiswa → Isi profil/Ubah profil → Pilih foto profil**, pilih gambar dari galeri, sesuaikan posisi dan kemiringannya, lalu konfirmasi editor. Periksa pratinjau, lengkapi identitas, dan tekan **Simpan profil**. Tombol **Sesuaikan lagi** membuka ulang editor sebelum menyimpan; foto juga dapat diganti atau dihapus dari form yang sama. Membatalkan editor tidak mengubah foto sebelumnya.
 
 ---
 
@@ -89,7 +89,7 @@ Sumber font: [Libre Baskerville](https://github.com/google/fonts/tree/main/ofl/l
 
 ## Cuplikan Layar
 
-Sebelas tangkapan layar berikut diambil langsung dari perangkat Android. Sepuluh layar awal berasal dari APK debug sebelumnya; form foto profil berasal dari APK release terbaru. Catatan, profil, dan prestasi masih kosong pada perangkat pengujian; galeri tidak memakai data contoh atau foto pribadi.
+Dua belas tangkapan layar berikut diambil langsung dari perangkat Android. Sepuluh layar awal berasal dari APK debug sebelumnya; form dan editor foto profil berasal dari APK release terbaru. Editor memakai ikon StudyLog sebagai gambar uji, tanpa foto pribadi.
 
 | Hari Ini | Jadwal | Semua Catatan |
 |:---:|:---:|:---:|
@@ -98,8 +98,8 @@ Sebelas tangkapan layar berikut diambil langsung dari perangkat Android. Sepuluh
 | <img src="screenshots/modern-academic-heritage/editor.png" width="190" alt="Editor Tambah Catatan"> | <img src="screenshots/modern-academic-heritage/kelola_jadwal.png" width="190" alt="Halaman Kelola Jadwal"> | <img src="screenshots/modern-academic-heritage/form_jadwal.png" width="190" alt="Form menambah mata kuliah pada jadwal"> |
 | Profil Mahasiswa | Mata Kuliah Saya | Detail Mata Kuliah |
 | <img src="screenshots/modern-academic-heritage/profil.png" width="190" alt="Profil Mahasiswa yang belum diisi"> | <img src="screenshots/modern-academic-heritage/mata_kuliah.png" width="190" alt="Katalog Mata Kuliah Saya"> | <img src="screenshots/modern-academic-heritage/detail_mata_kuliah.png" width="190" alt="Detail jadwal dan catatan mata kuliah"> |
-| Prestasi Saya | Form Foto Profil | |
-| <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | <img src="screenshots/modern-academic-heritage/form_profil_foto.png" width="190" alt="Form Ubah Profil dengan tombol Pilih foto profil"> | |
+| Prestasi Saya | Form Foto Profil | Editor Foto 1:1 |
+| <img src="screenshots/modern-academic-heritage/prestasi.png" width="190" alt="Daftar Prestasi Saya dalam keadaan kosong"> | <img src="screenshots/modern-academic-heritage/form_profil_foto.png" width="190" alt="Form Ubah Profil dengan tombol Pilih foto profil"> | <img src="screenshots/modern-academic-heritage/editor_foto_profil.png" width="190" alt="Editor foto profil dengan rasio 1:1 dan kontrol kemiringan"> |
 
 ---
 
@@ -150,7 +150,7 @@ Dependensi utama di `pubspec.yaml`:
 | `provider` | State management (`ChangeNotifier`) |
 | `sqflite`, `path` | Database SQLite lokal |
 | `shared_preferences` | Penyimpanan draft, jadwal, profil, prestasi, dan favorit |
-| `image_picker`, `path_provider` | Memilih foto dari galeri dan menyimpannya di direktori aplikasi |
+| `image_picker`, `image_cropper`, `path_provider` | Memilih, menyesuaikan, dan menyimpan foto profil di direktori aplikasi |
 
 ---
 

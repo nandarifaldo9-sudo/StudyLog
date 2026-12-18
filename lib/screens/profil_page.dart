@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -322,7 +323,9 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
   late final TextEditingController _kampus;
   late final TextEditingController _email;
   bool _menyimpan = false;
+  bool _sedangMengeditFoto = false;
   XFile? _fotoDipilih;
+  String? _fotoSumber;
   late String _fotoPath;
 
   @override
@@ -347,7 +350,7 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
           response.files!.isEmpty) {
         return;
       }
-      setState(() => _fotoDipilih = response.files!.first);
+      await _sesuaikanFoto(response.files!.first.path);
     } catch (_) {
       // Foto lama tetap dapat digunakan jika pemulihan pemilih gambar gagal.
     }
@@ -361,7 +364,7 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
         maxHeight: 1024,
         imageQuality: 85,
       );
-      if (foto != null && mounted) setState(() => _fotoDipilih = foto);
+      if (foto != null && mounted) await _sesuaikanFoto(foto.path);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -371,8 +374,59 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
     }
   }
 
+  Future<void> _sesuaikanFoto(String sourcePath) async {
+    if (_sedangMengeditFoto || !mounted) return;
+    setState(() => _sedangMengeditFoto = true);
+    try {
+      final hasil = await ImageCropper().cropImage(
+        sourcePath: sourcePath,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        maxWidth: 1024,
+        maxHeight: 1024,
+        compressFormat: ImageCompressFormat.jpg,
+        compressQuality: 88,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Sesuaikan foto profil',
+            toolbarColor: Desain.utama,
+            toolbarWidgetColor: Colors.white,
+            statusBarLight: false,
+            activeControlsWidgetColor: Desain.emas,
+            lockAspectRatio: true,
+            aspectRatioPresets: [CropAspectRatioPreset.square],
+            showCropGrid: true,
+          ),
+          IOSUiSettings(
+            title: 'Sesuaikan foto profil',
+            aspectRatioLockEnabled: true,
+            aspectRatioPickerButtonHidden: true,
+            doneButtonTitle: 'Selesai',
+            cancelButtonTitle: 'Batal',
+          ),
+        ],
+      );
+      if (hasil != null && mounted) {
+        setState(() {
+          _fotoDipilih = XFile(hasil.path);
+          _fotoSumber = sourcePath;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Foto gagal disesuaikan. Coba gambar lain.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sedangMengeditFoto = false);
+    }
+  }
+
   void _hapusFoto() => setState(() {
     _fotoDipilih = null;
+    _fotoSumber = null;
     _fotoPath = '';
   });
 
@@ -390,7 +444,9 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
       nilai == null || nilai.trim().isEmpty ? 'Wajib diisi' : null;
 
   Future<void> _simpan() async {
-    if (!_formKey.currentState!.validate() || _menyimpan) return;
+    if (!_formKey.currentState!.validate() || _menyimpan || _sedangMengeditFoto) {
+      return;
+    }
     setState(() => _menyimpan = true);
     final profilVm = context.read<ProfilViewModel>();
     final fotoSebelumnya = profilVm.profil.fotoPath;
@@ -490,7 +546,9 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
               spacing: 8,
               children: [
                 TextButton.icon(
-                  onPressed: _menyimpan ? null : _pilihFoto,
+                  onPressed: _menyimpan || _sedangMengeditFoto
+                      ? null
+                      : _pilihFoto,
                   icon: const Icon(Icons.add_a_photo_outlined),
                   label: Text(
                     _fotoDipilih == null && _fotoPath.isEmpty
@@ -500,17 +558,23 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
                 ),
                 if (_fotoDipilih != null || _fotoPath.isNotEmpty)
                   TextButton.icon(
-                    onPressed: _menyimpan ? null : _hapusFoto,
+                    onPressed: _menyimpan || _sedangMengeditFoto
+                        ? null
+                        : () => _sesuaikanFoto(
+                            _fotoSumber ?? _fotoDipilih?.path ?? _fotoPath,
+                          ),
+                    icon: const Icon(Icons.crop_rotate_outlined),
+                    label: const Text('Sesuaikan lagi'),
+                  ),
+                if (_fotoDipilih != null || _fotoPath.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: _menyimpan || _sedangMengeditFoto
+                        ? null
+                        : _hapusFoto,
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Hapus foto'),
                   ),
               ],
-            ),
-          ),
-          const Center(
-            child: Text(
-              'Foto hanya tersimpan di perangkat ini.',
-              style: TextStyle(color: Desain.teksRedup),
             ),
           ),
           const SizedBox(height: 20),
@@ -555,7 +619,7 @@ class _UbahProfilPageState extends State<UbahProfilPage> {
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: _menyimpan ? null : _simpan,
+            onPressed: _menyimpan || _sedangMengeditFoto ? null : _simpan,
             icon: const Icon(Icons.save_outlined),
             label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan profil'),
           ),
